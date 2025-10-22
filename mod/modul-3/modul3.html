@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modül 3: Özellik Mühendisliği</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background: #f7f9fb;
+            scroll-behavior: smooth;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+        }
+
+        .title-grad {
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+            color: white;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .module-card {
+            transition: all 0.3s ease;
+            border-top: 4px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .code {
+            background: #0b1021;
+            color: #e5e7eb;
+            border-radius: .5rem;
+            padding: 1rem;
+            overflow: auto
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-extrabold">
+                <a class="text-gray-700 hover:text-black flex items-center gap-2" href="../modul-2/modul2.html">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    Modül 2: Veri Temizleme
+                </a>
+            </h1>
+            <nav class="hidden md:flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-emerald-100 px-3 py-1 rounded-full">
+                    <div class="w-2 h-2 bg-emerald-600 rounded-full"></div>
+                    <span class="text-sm font-semibold text-emerald-800">Adım 3/5</span>
+                </div>
+                <span class="text-lg font-bold text-gray-800">Özellik Mühendisliği</span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <section class="p-8 card border-l-4 border-emerald-600 space-y-8">
+            <!-- Hero Section -->
+            <div class="text-center space-y-6">
+                <div
+                    class="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-100 to-cyan-100 px-4 py-2 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-600" viewBox="0 0 20 20"
+                        fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <span class="text-sm font-semibold text-emerald-700">Model Hazırlığı</span>
+                </div>
+                <h2 class="text-4xl md:text-5xl font-extrabold title-grad">Modül 3: Özellik Mühendisliği</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    Ham veriyi <strong>modelin anlayabileceği forma</strong> dönüştürme sanatı! Bu modülde, kategorik
+                    verileri sayısallaştıracak,
+                    ölçeklendirme yapacak, gereksiz özellikleri eleyecek ve dağılımları iyileştireceksiniz.
+                </p>
+            </div>
+
+            <!-- İlerleme Göstergesi -->
+            <div class="p-6 bg-gradient-to-r from-emerald-50 to-cyan-50 rounded-2xl border border-emerald-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800">🎯 Modül Hedefleri</h3>
+                    <div class="flex items-center gap-2">
+                        <div class="w-32 bg-white rounded-full h-2">
+                            <div class="bg-emerald-600 h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <span class="text-sm text-gray-600">0/4 tamamlandı</span>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-4 gap-4 text-sm">
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-emerald-600 font-bold">Kategorik Kodlama</div>
+                        <div class="text-gray-500">One-Hot Encoding</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-cyan-600 font-bold">Ölçeklendirme</div>
+                        <div class="text-gray-500">Standardizasyon</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-purple-600 font-bold">Özellik Seçimi</div>
+                        <div class="text-gray-500">VIF & Korelasyon</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-violet-600 font-bold">Dönüşümler</div>
+                        <div class="text-gray-500">Log, Sqrt, Box-Cox</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hızlı Başlangıç Demo -->
+            <div class="p-6 card border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">⚡ Hızlı Gösteri: Özellik Dönüşümleri</h3>
+                <div class="grid lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <div class="bg-white border rounded-lg p-4">
+                            <canvas id="featureDemo" width="500" height="300"
+                                class="w-full rounded-lg border border-gray-200"></canvas>
+                        </div>
+                        <div class="mt-4 flex gap-2 justify-center">
+                            <button onclick="applyOneHot()"
+                                class="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-lg text-sm hover:bg-emerald-200">
+                                One-Hot Uygula
+                            </button>
+                            <button onclick="applyScaling()"
+                                class="px-4 py-2 bg-cyan-100 text-cyan-700 rounded-lg text-sm hover:bg-cyan-200">
+                                Ölçeklendir
+                            </button>
+                            <button onclick="applyLog()"
+                                class="px-4 py-2 bg-violet-100 text-violet-700 rounded-lg text-sm hover:bg-violet-200">
+                                Log Dönüşümü
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-4 bg-emerald-50 rounded-lg">
+                            <h4 class="font-bold text-emerald-800 mb-2">🎯 One-Hot Encoding</h4>
+                            <p class="text-sm text-emerald-700">
+                                <strong>Kategorik verileri</strong> sayısala çevirir. "Şehir: [İstanbul, Ankara]" →
+                                [1,0] ve [0,1] sütunlarına dönüşür.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-cyan-50 rounded-lg">
+                            <h4 class="font-bold text-cyan-800 mb-2">📈 Standardizasyon</h4>
+                            <p class="text-sm text-cyan-700">
+                                <strong>Farklı ölçekteki</strong> değişkenleri aynı ölçeğe getirir. Ortalama=0, Standart
+                                Sapma=1 yapar.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-violet-50 rounded-lg">
+                            <h4 class="font-bold text-violet-800 mb-2">💡 Log Dönüşümü</h4>
+                            <ul class="text-sm text-violet-700 list-disc list-inside space-y-1">
+                                <li>Sağa çarpık dağılımları düzeltir</li>
+                                <li>Büyük değerleri küçültür</li>
+                                <li>Model performansını artırır</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modül Kartları -->
+            <div class="space-y-6">
+                <h3 class="text-2xl font-bold text-gray-800 text-center">📚 Modül İçeriği</h3>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 3.1 One-Hot Encoding -->
+                    <a href="modul3-1.html" class="module-card p-6 bg-white border-t-emerald-500 group">
+                        <div class="flex items-start justify-between mb-4">
+                            <div
+                                class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                            </div>
+                            <span
+                                class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-1 rounded">Temel</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-700 mb-2">3.1. Kategorik Kodlama</h3>
+                        <p class="text-sm text-gray-600 mb-4">One-Hot Encoding ve Dummy Variable Trap</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-emerald-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+                            <div class="flex gap-1">
+                                <div class="w-2 h-2 bg-emerald-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-emerald-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-emerald-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 3.2 Ölçeklendirme -->
+                    <a href="modul3-2.html" class="module-card p-6 bg-white border-t-cyan-500 group">
+                        <div class="flex items-start justify-between mb-4">
+                            <div
+                                class="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center group-hover:bg-cyan-200 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
+                                </svg>
+                            </div>
+                            <span
+                                class="text-xs font-semibold bg-cyan-100 text-cyan-800 px-2 py-1 rounded">Kritik</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-cyan-700 mb-2">3.2. Ölçeklendirme</h3>
+                        <p class="text-sm text-gray-600 mb-4">Standardizasyon vs Min-Max Scaling</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-cyan-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+                            <div class="flex gap-1">
+                                <div class="w-2 h-2 bg-cyan-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-cyan-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-cyan-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 3.3 Özellik Seçimi -->
+                    <a href="modul3-3.html" class="module-card p-6 bg-white border-t-purple-500 group">
+                        <div class="flex items-start justify-between mb-4">
+                            <div
+                                class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center group-hover:bg-purple-200 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                                </svg>
+                            </div>
+                            <span
+                                class="text-xs font-semibold bg-purple-100 text-purple-800 px-2 py-1 rounded">İleri</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-purple-700 mb-2">3.3. Özellik Seçimi</h3>
+                        <p class="text-sm text-gray-600 mb-4">VIF ve Korelasyon Analizi</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-purple-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+                            <div class="flex gap-1">
+                                <div class="w-2 h-2 bg-purple-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-purple-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-purple-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 3.4 Dönüşümler -->
+                    <a href="modul3-4.html" class="module-card p-6 bg-white border-t-violet-500 group">
+                        <div class="flex items-start justify-between mb-4">
+                            <div
+                                class="w-12 h-12 bg-violet-100 rounded-lg flex items-center justify-center group-hover:bg-violet-200 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-violet-600" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                            </div>
+                            <span
+                                class="text-xs font-semibold bg-violet-100 text-violet-800 px-2 y-1 rounded">Uzman</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-violet-700 mb-2">3.4. Özellik Dönüşümleri</h3>
+                        <p class="text-sm text-gray-600 mb-4">Log, Sqrt ve Box-Cox Dönüşümleri</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-violet-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+                            <div class="flex gap-1">
+                                <div class="w-2 h-2 bg-violet-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-violet-200 rounded-full"></div>
+                                <div class="w-2 h-2 bg-violet-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pratik Örnekler -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Özellik Mühendisliği Senaryoları -->
+                <div class="p-6 card border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🔄 Özellik Mühendisliği Senaryoları</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-emerald-50 rounded-lg">
+                            <h4 class="font-semibold text-emerald-800 mb-2">Kategorik → Sayısal</h4>
+                            <p class="text-sm text-emerald-700">"Şehir: [İstanbul, Ankara, İzmir]" → <strong>One-Hot
+                                    Encoding</strong> ile 3 sütun</p>
+                        </div>
+                        <div class="p-4 bg-cyan-50 rounded-lg">
+                            <h4 class="font-semibold text-cyan-800 mb-2">Ölçek Farkı</h4>
+                            <p class="text-sm text-cyan-700">Yaş: [0-100] ve Gelir: [0-1.000.000] →
+                                <strong>Standardizasyon</strong> ile aynı ölçek</p>
+                        </div>
+                        <div class="p-4 bg-violet-50 rounded-lg">
+                            <h4 class="font-semibold text-violet-800 mb-2">Dağılım İyileştirme</h4>
+                            <p class="text-sm text-violet-700">Gelir dağılımı sağa çarpık → <strong>Log
+                                    dönüşümü</strong> ile normalize</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hızlı Başlangıç Kodu -->
+                <div class="p-6 card border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 Özellik Mühendisliği Kodu</h3>
+                    <pre class="code text-xs"><code>from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.compose import ColumnTransformer
+import pandas as pd
+
+# Kategorik ve sayısal sütunları ayır
+categorical_cols = ['sehir', 'cinsiyet']
+numerical_cols = ['yas', 'gelir']
+
+# Preprocessor oluştur
+preprocessor = ColumnTransformer(
+    transformers=[
+        ('num', StandardScaler(), numerical_cols),
+        ('cat', OneHotEncoder(drop='first'), categorical_cols)
+    ]
+)
+
+# Fit ve transform
+X_processed = preprocessor.fit_transform(X_train)</code></pre>
+                    <button class="mt-4 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black text-sm w-full">
+                        Kodu Kopyala
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mini Görev -->
+            <div class="p-6 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl border border-amber-200">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">🎯 Mini Görev</h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-white rounded-lg">
+                        <h4 class="font-semibold text-gray-700 mb-2">Görev: Doğru Tekniği Seç</h4>
+                        <p class="text-sm text-gray-600 mb-2">Aşağıdaki senaryolar için en uygun özellik mühendisliği
+                            tekniğini seçin:</p>
+                        <div class="space-y-2 text-sm">
+                            <label class="flex items-center gap-2">
+                                <input type="radio" name="scenario1" class="text-emerald-600">
+                                <span>"Eğitim Durumu" kategorik değişkeni → <strong>One-Hot Encoding</strong></span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="radio" name="scenario2" class="text-cyan-600">
+                                <span>Yaş ve Gelir farklı ölçeklerde → <strong>Standardizasyon</strong></span>
+                            </label>
+                            <label class="flex items-center gap-2">
+                                <input type="radio" name="scenario3" class="text-violet-600">
+                                <span>Ev fiyatları sağa çarpık → <strong>Log dönüşümü</strong></span>
+                            </label>
+                        </div>
+                    </div>
+                    <button class="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm">
+                        Cevaplarımı Kontrol Et
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigasyon -->
+            <div class="flex flex-col sm:flex-row justify-between gap-4 pt-8 border-t border-gray-200">
+                <a href="../modul-2/modul2.html"
+                    class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center justify-center gap-2 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    Modül 2: Veri Temizleme
+                </a>
+                <a href="modul3-1.html" class="px-6 py-3 btn-primary inline-flex items-center justify-center gap-2">
+                    Başla: 3.1 Kategorik Kodlama
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-6 text-sm">
+                <div>
+                    <h4 class="font-semibold mb-2">Kılavuz</h4>
+                    <ul class="space-y-1 text-gray-300">
+                        <li><a class="hover:text-white" href="../../index.html">Ana Sayfa</a></li>
+                        <li><a class="hover:text-white" href="../../index.html#how">Nasıl Kullanılır?</a></li>
+                        <li><a class="hover:text-white" href="../../index.html#faq">SSS</a></li>
+                        <li><a class="hover:text-white" href="../../index.html#glossary">Mini Sözlük</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Modüller</h4>
+                    <ul class="space-y-1 text-gray-300">
+                        <li><a class="hover:text-white" href="../modul-1/modul1.html">Modül 1 – Veriyi Anlama</a></li>
+                        <li><a class="hover:text-white" href="../modul-2/modul2.html">Modül 2 – Temizleme</a></li>
+                        <li><a class="hover:text-white" href="modul3.html">Modül 3 – Özellik Mühendisliği</a></li>
+                        <li><a class="hover:text-white" href="../modul-4/modul4.html">Modül 4 – Modelleme</a></li>
+                        <li><a class="hover:text-white" href="../modul-5/modul5.html">Modül 5 – Değerlendirme</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Hızlı Erişim</h4>
+                    <ul class="space-y-1 text-gray-300">
+                        <li><a class="hover:text-white" href="modul3-1.html">One-Hot Encoding</a></li>
+                        <li><a class="hover:text-white" href="modul3-2.html">Standardizasyon</a></li>
+                        <li><a class="hover:text-white" href="modul3-3.html">Özellik Seçimi</a></li>
+                        <li><a class="hover:text-white" href="modul3-4.html">Özellik Dönüşümleri</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Hakkında</h4>
+                    <p class="text-gray-300">© 2025 Regresyon Analizi Uzmanlık Kılavuzu. Tüm hakları saklıdır.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Özellik Mühendisliği Demo için JavaScript
+        const demoCanvas = document.getElementById('featureDemo');
+        const demoCtx = demoCanvas.getContext('2d');
+
+        let currentState = 'original';
+
+        function drawFeatureDemo() {
+            demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+            // Arka plan
+            demoCtx.fillStyle = '#f8fafc';
+            demoCtx.fillRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+            demoCtx.font = '16px Arial';
+            demoCtx.textAlign = 'center';
+
+            if (currentState === 'original') {
+                demoCtx.fillStyle = '#6b7280';
+                demoCtx.fillText('Ham Veri: Kategorik ve Farklı Ölçekler', demoCanvas.width / 2, 50);
+
+                // Kategorik veri görseli
+                demoCtx.fillStyle = '#ef4444';
+                demoCtx.fillRect(100, 100, 80, 40);
+                demoCtx.fillStyle = '#fff';
+                demoCtx.fillText('İstanbul', 140, 125);
+
+                demoCtx.fillStyle = '#f59e0b';
+                demoCtx.fillRect(200, 100, 80, 40);
+                demoCtx.fillStyle = '#fff';
+                demoCtx.fillText('Ankara', 240, 125);
+
+                // Sayısal veri görseli
+                demoCtx.fillStyle = '#3b82f6';
+                demoCtx.fillRect(100, 200, 50, 100); // Küçük değer
+                demoCtx.fillStyle = '#3b82f6';
+                demoCtx.fillRect(200, 150, 80, 150); // Büyük değer
+
+            } else if (currentState === 'onehot') {
+                demoCtx.fillStyle = '#10b981';
+                demoCtx.fillText('One-Hot Encoding Uygulandı', demoCanvas.width / 2, 50);
+
+                // One-Hot encoded görsel
+                demoCtx.fillStyle = '#10b981';
+                demoCtx.fillRect(100, 100, 60, 40);
+                demoCtx.fillStyle = '#fff';
+                demoCtx.fillText('[1,0]', 130, 125);
+
+                demoCtx.fillStyle = '#10b981';
+                demoCtx.fillRect(180, 100, 60, 40);
+                demoCtx.fillStyle = '#fff';
+                demoCtx.fillText('[0,1]', 210, 125);
+
+            } else if (currentState === 'scaled') {
+                demoCtx.fillStyle = '#06b6d4';
+                demoCtx.fillText('Standardizasyon Uygulandı', demoCanvas.width / 2, 50);
+
+                // Scaled görsel
+                demoCtx.fillStyle = '#06b6d4';
+                demoCtx.fillRect(100, 150, 70, 100);
+                demoCtx.fillStyle = '#06b6d4';
+                demoCtx.fillRect(190, 150, 70, 100);
+
+            } else if (currentState === 'log') {
+                demoCtx.fillStyle = '#8b5cf6';
+                demoCtx.fillText('Log Dönüşümü Uygulandı', demoCanvas.width / 2, 50);
+
+                // Log transformed görsel
+                demoCtx.fillStyle = '#8b5cf6';
+                demoCtx.fillRect(100, 180, 80, 70);
+                demoCtx.fillStyle = '#8b5cf6';
+                demoCtx.fillRect(200, 180, 60, 70);
+            }
+        }
+
+        function applyOneHot() {
+            currentState = 'onehot';
+            drawFeatureDemo();
+        }
+
+        function applyScaling() {
+            currentState = 'scaled';
+            drawFeatureDemo();
+        }
+
+        function applyLog() {
+            currentState = 'log';
+            drawFeatureDemo();
+        }
+
+        // İlk çizimi yap
+        drawFeatureDemo();
+    </script>
+</body>
+
+</html>

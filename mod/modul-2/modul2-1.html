@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alt Modül 2.1: Eksik Değer Yönetimi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f7f9fb;
+    }
+
+    .data-point {
+      transition: all 0.5s ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+
+  <!-- Header ve Navigasyon -->
+  <header class="sticky top-0 z-50 bg-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold text-red-700">
+        <a href="modul2.html">← Modül 2 Ana Sayfa</a>
+      </h1>
+      <span class="text-lg font-bold text-gray-800">2.1. Eksik Değer Yönetimi (Imputation)</span>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 bg-white rounded-xl shadow-lg border-l-4 border-red-600 space-y-10">
+      <h2 class="text-4xl font-bold text-red-600 mb-6">2.1. Detay: Eksik Değerlerle Başa Çıkma Stratejileri</h2>
+      <p class="text-xl text-gray-700 font-medium">Eksik değerler (NaN/Null), modelin öğrenme sürecini durdurur.
+        Bu boşlukları doldurmak (Imputation), veri setindeki bilgi kaybını en aza indirmenin en bilimsel
+        yoludur.</p>
+
+      <!-- İNTERAKTİF BÖLÜM: MEDYAN vs. ORTALAMA -->
+      <div class="bg-red-50 p-6 rounded-lg shadow-inner border-t-4 border-red-400">
+        <h3 class="text-2xl font-semibold text-red-800 mb-4">Medyan'ın Dayanıklılığı: Aykırı Değerler Testi
+          (İnteraktif)</h3>
+        <p class="text-gray-700 mb-6">Sayısal bir sütundaki boşluğu doldururken (Imputation), aykırı değerler
+          varsa <strong>ortalama</strong> değeri nasıl manipüle eder? Aşağıdaki örnekte, veri setindeki en
+          büyük fiyatı değiştirerek Medyan ve Ortalama'nın nasıl tepki verdiğini gözlemleyin.</p>
+
+        <div class="bg-white p-6 rounded-lg shadow-md border-b-4 border-red-200">
+          <h4 class="font-bold text-lg text-red-700 mb-3">Örnek Veri Seti (5 Ev Fiyatı):</h4>
+          <div class="flex flex-wrap items-center space-x-4">
+            <span class="text-xl text-gray-800"> [ 500.000, 600.000, 700.000, 800.000, </span>
+
+            <div class="flex items-center space-x-2">
+              <input type="number" id="outlierInput" min="850000" max="10000000" value="850000" step="50000"
+                class="border border-red-300 p-2 rounded-lg w-32 text-red-600 font-mono text-xl focus:ring-red-500 focus:border-red-500">
+              <span class="text-xl text-gray-800"> ] </span>
+            </div>
+          </div>
+          <p class="text-sm text-gray-600 mt-2">Sağdaki fiyat, eksik bir değer yerine doldurulan veya veri
+            setindeki aykırı bir değerdir. $850.000\ \text{TL}$ ile $10.000.000\ \text{TL}$ arasında bir
+            değer girin/seçin.</p>
+        </div>
+
+        <div class="mt-6 grid md:grid-cols-2 gap-6">
+          <div class="p-4 bg-red-100 rounded-lg shadow-md">
+            <h4 class="font-bold text-xl text-red-700 mb-2 flex items-center">
+              <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
+              </svg>
+              Ortalama (Mean) Sonucu
+            </h4>
+            <p class="text-2xl font-extrabold text-red-900" id="meanResult">0 TL</p>
+            <p class="text-sm mt-1 text-red-700">⚠️ <strong>Yorum:</strong> Aykırı değere karşı çok
+              hassastır. Büyük uç değerler, ortalamayı yukarı çekerek tüm tahmini saptırır.</p>
+          </div>
+          <div class="p-4 bg-green-100 rounded-lg shadow-md">
+            <h4 class="font-bold text-xl text-green-700 mb-2 flex items-center">
+              <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
+                </path>
+              </svg>
+              Medyan (Median) Sonucu
+            </h4>
+            <p class="text-2xl font-extrabold text-green-900" id="medianResult">700.000 TL</p>
+            <p class="text-sm mt-1 text-green-700">✅ <strong>Yorum:</strong> Aykırı değerin büyüklüğünden
+              etkilenmez. Doldurulan değer, verinin çoğunluğuna uygun kalır. <strong>Bu yüzden tercih
+                edilir.</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DİĞER STRATEJİLER -->
+      <div class="mt-10 p-6 bg-gray-50 rounded-lg shadow-md">
+        <h3 class="text-2xl font-semibold text-gray-800 mb-3">Diğer Doldurma (Imputation) ve Silme Stratejileri
+        </h3>
+        <div class="grid md:grid-cols-3 gap-6 mt-4 text-sm">
+          <div class="p-4 bg-white rounded-lg shadow-sm border-t-2 border-blue-500">
+            <h4 class="font-bold text-blue-700">Mod (Kategorik İçin)</h4>
+            <p class="text-gray-600 mt-1">Metinsel (Örn: 'Semt') sütunlardaki boşluklar, o sütunda en çok
+              tekrar eden değer (Mod) ile doldurulmalıdır. Sayısal hesaplama yapılamaz.</p>
+          </div>
+          <div class="p-4 bg-white rounded-lg shadow-sm border-t-2 border-yellow-500">
+            <h4 class="font-bold text-yellow-700">Gözlemi Silme</h4>
+            <p class="text-gray-600 mt-1">Eksik veri oranı genel veri setinin %1-2'sinden az ise veya veri
+              setimiz çok büyükse, o satırı tamamen silmek, hızlı ve temiz bir çözümdür.</p>
+          </div>
+          <div class="p-4 bg-white rounded-lg shadow-sm border-t-2 border-purple-500">
+            <h4 class="font-bold text-purple-700">Tahmine Dayalı Doldurma</h4>
+            <p class="text-gray-600 mt-1">En gelişmiş yöntemdir: Eksik değeri, diğer tüm değişkenleri
+              kullanarak farklı bir regresyon modeliyle tahmin edip doldurmaktır. Yüksek doğruluk sağlar.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 flex justify-between">
+        <!-- MODÜL 1'E GERİ DÖNÜŞ DÜZELTİLDİ (modul-2'den çıkıp modul-1'e giriyoruz) -->
+        <a href="modul2.html"
+          class="px-4 py-2 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 transition duration-300">
+          ← Geri: Modül 2 Ana Sayfa</a>
+        <!-- İLERİ DÜZELTİLDİ -->
+        <a href="modul2-2.html"
+          class="px-4 py-2 bg-pink-600 text-white font-semibold rounded-lg shadow-lg hover:bg-pink-700 transition duration-300">İleri:
+          Aykırı Değer Yönetimi →</a>
+      </div>
+
+    </section>
+
+    <section class="p-6 bg-white rounded-xl shadow card border-l-4 border-red-600 space-y-4">
+      <h2 class="text-2xl font-extrabold text-red-700">Eksik Değer Doldurma Laboratuvarı</h2>
+      <p class="text-sm text-gray-700">Küçük bir CSV yapıştır, kolon türlerini seç ve doldurma stratejisini uygula.
+        Önce/sonra tablosunu gör.</p>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs">CSV (örnek):</label>
+          <textarea id="mvCsv" class="w-full h-48 p-3 border rounded text-xs font-mono"><!-- PROBLEM: Bazı veriler sayısal ama tırnak içinde değil -->
+            fiyat,metrekare,oda_sayisi,bina_yasi,semt,isitma
+            2100000,85,3,8,B,doğalgaz
+            1650000,70,2,15,A,kömür
+            ,120,4,5,C,doğalgaz  <!-- ← fiyat boş, diğerleri sayısal -->
+            980000,55,2,25,A,    <!-- ← isitma boş -->
+            3600000,,5,2,C,doğalgaz <!-- ← metrekare boş --></textarea>
+          <div class="mt-2 text-xs text-gray-500">Boş bırakılan alanlar eksik (NaN) kabul edilir.</div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <h4 class="font-semibold mb-1">Kolon Türleri</h4>
+            <label class="block"><input type="checkbox" class="mv-num" value="metrekare" checked> metrekare
+              (num)</label>
+            <label class="block"><input type="checkbox" class="mv-num" value="oda_sayisi" checked> oda_sayisi
+              (num)</label>
+            <label class="block"><input type="checkbox" class="mv-num" value="bina_yasi" checked> bina_yasi
+              (num)</label>
+            <label class="block"><input type="checkbox" class="mv-cat" value="semt" checked> semt (cat)</label>
+            <label class="block"><input type="checkbox" class="mv-cat" value="isitma" checked> isitma (cat)</label>
+          </div>
+          <div>
+            <h4 class="font-semibold mb-1">Strateji</h4>
+            <label class="block">Sayısal:
+              <select id="numStrategy" class="w-full p-2 border rounded">
+                <option value="median">median</option>
+                <option value="mean">mean</option>
+                <option value="constant">constant (0)</option>
+              </select>
+            </label>
+            <label class="block mt-2">Kategorik:
+              <select id="catStrategy" class="w-full p-2 border rounded">
+                <option value="most_frequent">most_frequent</option>
+                <option value="constant">constant (Eksik)</option>
+              </select>
+            </label>
+            <button id="mvApply"
+              class="mt-3 px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700 w-full">Uygula</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <h4 class="font-semibold text-gray-800 mb-1">Önce</h4>
+          <div id="mvBefore" class="overflow-auto border rounded"></div>
+        </div>
+        <div>
+          <h4 class="font-semibold text-gray-800 mb-1">Sonra</h4>
+          <div id="mvAfter" class="overflow-auto border rounded"></div>
+        </div>
+      </div>
+      <div class="text-xs text-gray-500">Not: Gerçek projede doldurma <strong>yalnızca training set</strong> üzerinde
+        fit edilip test/validasyona uygulanmalıdır (sızıntı yok).</div>
+    </section>
+
+  </main>
+
+  <!-- JavaScript for Interactivity -->
+  <script>
+    const outlierInput = document.getElementById('outlierInput');
+    const meanResult = document.getElementById('meanResult');
+    const medianResult = document.getElementById('medianResult');
+
+    const baseData = [500000, 600000, 700000, 800000];
+
+    function calculateMean(data) {
+      const sum = data.reduce((a, b) => a + b, 0);
+      return sum / data.length;
+    }
+
+    function calculateMedian(data) {
+      const sortedData = [...data].sort((a, b) => a - b);
+      const mid = Math.floor(sortedData.length / 2);
+      // 5 elemanlı dizi için tam ortayı bulur
+      return sortedData[mid];
+    }
+
+    function updateResults() {
+      const outlierValue = parseInt(outlierInput.value);
+      if (isNaN(outlierValue) || outlierValue < 850000) {
+        outlierInput.value = 850000;
+        return;
+      }
+
+      const currentData = [...baseData, outlierValue];
+
+      const mean = calculateMean(currentData);
+      const median = calculateMedian(currentData);
+
+      meanResult.textContent = mean.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
+      medianResult.textContent = median.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
+    }
+
+    outlierInput.addEventListener('input', updateResults);
+
+    // Sayfa yüklendiğinde varsayılan değeri ayarla
+    window.onload = () => {
+      // Input değerini initial median'a yakın bir değerle başlat
+      outlierInput.value = 850000;
+      updateResults();
+    };
+
+  </script>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white text-center py-6 mt-10">
+    <p class="text-sm">© 2025 Regresyon Analizi Kılavuzu. Alt Modül 2.1.</p>
+  </footer>
+
+  <script>
+    (function () {
+      function parseCSV(text) {
+        const lines = (text || '').trim().split(/\n+/);
+        if (!lines.length) return { header: [], rows: [] };
+        const header = lines[0].split(',').map(s => s.trim());
+        const rows = lines.slice(1).map(ln => ln.split(',').map(s => s.trim() === '' ? null : s.trim()));
+        return { header, rows };
+      }
+      function renderTable(el, header, rows) {
+        const tbl = document.createElement('table');
+        tbl.className = 'min-w-full text-xs';
+        const thead = document.createElement('thead');
+        thead.className = 'bg-gray-100';
+        thead.innerHTML = '<tr>' + header.map(h => '<th class="px-2 py-1 text-left">' + h + '</th>').join('') + '</tr>';
+        tbl.appendChild(thead);
+        const tbody = document.createElement('tbody');
+        rows.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b';
+          tr.innerHTML = r.map(c => '<td class="px-2 py-1">' + (c === null ? '' : c) + '</td>').join('');
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        el.innerHTML = ''; el.appendChild(tbl);
+      }
+      function median(arr) { const a = arr.slice().sort((x, y) => x - y); const m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+      function mean(arr) { return arr.reduce((s, v) => s + v, 0) / arr.length; }
+      function mode(arr) { const c = {}; arr.forEach(v => { c[v] = (c[v] || 0) + 1; }); let best = null, cnt = -1; for (const k in c) { if (c[k] > cnt) { cnt = c[k]; best = k; } } return best; }
+
+      function applyImpute(data, numCols, catCols, numStrategy, catStrategy) {
+        const { header, rows } = data;
+        const hIndex = Object.fromEntries(header.map((h, i) => [h, i]));
+        // collect per-column stats from non-null values
+        const stats = {};
+        numCols.forEach(c => {
+          const idx = hIndex[c]; if (idx == null) return;
+          const vals = rows.map(r => r[idx]).filter(v => v !== null && v !== '').map(Number).filter(v => !isNaN(v));
+          let rep = 0;
+          if (numStrategy === 'median') rep = vals.length ? median(vals) : 0;
+          else if (numStrategy === 'mean') rep = vals.length ? mean(vals) : 0;
+          else rep = 0;
+          stats[c] = rep;
+        });
+        catCols.forEach(c => {
+          const idx = hIndex[c]; if (idx == null) return;
+          const vals = rows.map(r => r[idx]).filter(v => v !== null && v !== '');
+          let rep = 'Eksik';
+          if (catStrategy === 'most_frequent') rep = vals.length ? mode(vals) : 'Eksik';
+          else rep = 'Eksik';
+          stats[c] = rep;
+        });
+        // apply
+        const outRows = rows.map(r => {
+          const cpy = r.slice();
+          for (const c of numCols) {
+            const idx = hIndex[c]; if (idx == null) continue;
+            if (cpy[idx] === null || cpy[idx] === '') cpy[idx] = String(stats[c]);
+          }
+          for (const c of catCols) {
+            const idx = hIndex[c]; if (idx == null) continue;
+            if (cpy[idx] === null || cpy[idx] === '') cpy[idx] = String(stats[c]);
+          }
+          return cpy;
+        });
+        return { header, rows: outRows, stats };
+      }
+
+      const csvEl = document.getElementById('mvCsv');
+      const beforeEl = document.getElementById('mvBefore');
+      const afterEl = document.getElementById('mvAfter');
+      const numSel = document.querySelectorAll('.mv-num');
+      const catSel = document.querySelectorAll('.mv-cat');
+      const numStrategy = document.getElementById('numStrategy');
+      const catStrategy = document.getElementById('catStrategy');
+      const btn = document.getElementById('mvApply');
+
+      function getCols(nodeList) { return Array.from(nodeList).filter(x => x.checked).map(x => x.value); }
+      function init() {
+        const data = parseCSV(csvEl.value);
+        renderTable(beforeEl, data.header, data.rows);
+        const out = applyImpute(data, getCols(numSel), getCols(catSel), numStrategy.value, catStrategy.value);
+        renderTable(afterEl, out.header, out.rows);
+      }
+      if (btn) { btn.addEventListener('click', init); }
+      init();
+    })();
+  </script>
+
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+        <div class="flex flex-wrap gap-3">
+          <a href="../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+          <a href="../mod/modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+          <a href="../mod/modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+          <a href="../mod/modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+          <a href="../mod/modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+          <a href="../mod/modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+        </div>
+        <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+
+</html>

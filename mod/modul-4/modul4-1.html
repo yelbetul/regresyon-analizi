@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.1: OLS Temelleri - En Küçük Kareler Yöntemi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #8b5cf6, #0ea5e9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #8b5cf6, #0ea5e9);
+      color: white;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border-left: 4px solid #8b5cf6;
+      padding: 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .concept-card {
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .concept-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      border-color: #c7d2fe;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-gray-700 hover:text-black" href="modul4.html">← Modül 4</a>
+      </h1>
+      <nav class="hidden md:flex items-center gap-2">
+        <span class="text-sm bg-violet-100 text-violet-800 px-2 py-1 rounded">4.1</span>
+        <span class="text-lg font-bold text-gray-800">OLS Temelleri</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-violet-600 space-y-8">
+      <!-- Başlık -->
+      <div class="text-center space-y-4">
+        <h2 class="text-3xl font-extrabold title-grad">OLS: Makine Öğreniminin Kalp Atışı</h2>
+        <p class="text-gray-600 max-w-3xl mx-auto">En Küçük Kareler Yöntemi (OLS), regresyonun temel taşıdır. Veri
+          noktalarına "en yakın" çizgiyi nasıl bulduğumuzu keşfedin.</p>
+      </div>
+
+      <!-- Hızlı Özet -->
+      <div class="p-6 bg-gradient-to-r from-violet-50 to-blue-50 rounded-2xl border border-violet-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-3">⚡ Hızlı Özet: OLS Nedir?</h3>
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-violet-600 font-bold">Amaç</div>
+            <div class="text-gray-500">En iyi uyum çizgisini bulmak</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-blue-600 font-bold">Yöntem</div>
+            <div class="text-gray-500">Hata karelerini minimize etmek</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-green-600 font-bold">Çıktı</div>
+            <div class="text-gray-500">β₀ (kesim) ve β₁ (eğim)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Temel Kavramlar -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-6 concept-card bg-white rounded-lg">
+          <div class="w-12 h-12 bg-violet-100 rounded-lg flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-violet-600" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 mb-2">β₀ - Kesim Noktası</h3>
+          <p class="text-sm text-gray-600">X=0 olduğunda Y'nin aldığı temel değer. "Başlangıç noktası" olarak düşünün.
+          </p>
+        </div>
+
+        <div class="p-6 concept-card bg-white rounded-lg">
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 mb-2">β₁ - Eğim</h3>
+          <p class="text-sm text-gray-600">X'teki 1 birimlik değişimin Y'de ne kadar değişime yol açtığını gösterir.</p>
+        </div>
+
+        <div class="p-6 concept-card bg-white rounded-lg">
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 mb-2">ε - Hata Terimi</h3>
+          <p class="text-sm text-gray-600">Modelin açıklayamadığı rastgele varyasyon. "Gürültü" olarak düşünün.</p>
+        </div>
+      </div>
+
+      <!-- Sezgisel Açıklama -->
+      <div class="p-6 bg-blue-50 rounded-lg border border-blue-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 SEZGİSEL ANLATIM: OLS NASIL ÇALIŞIR?</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-bold text-blue-700 mb-2">🤔 PROBLEM: En İyi Çizgiyi Bulmak</h4>
+            <p class="text-gray-700 text-sm mb-3">Elimizde dağınık noktalar var ve bunlara en uygun düz çizgiyi çizmek
+              istiyoruz.</p>
+            <div class="space-y-2 text-sm">
+              <div class="flex items-start gap-2">
+                <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span>Her noktanın çizgiden bir uzaklığı (hata) var</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span>Bazı noktalar çizginin üstünde, bazıları altında</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <div class="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span>Amacımız: Toplam hatayı mümkün olduğunca küçültmek</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold text-green-700 mb-2">💡 ÇÖZÜM: Karelerin Toplamını Minimize Etmek</h4>
+            <p class="text-gray-700 text-sm mb-3">OLS şu akıllı fikri kullanır: "Hataların karelerinin toplamını en
+              küçük yapan çizgiyi bulalım!"</p>
+            <div class="space-y-2 text-sm">
+              <div class="flex items-start gap-2">
+                <div class="w-2 h-2 bg-green-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span><strong>Neden kare?</strong> → Tüm hataları pozitif yapmak</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <div class="w-2 h-2 bg-green-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span><strong>Büyük hataları cezalandırmak</strong> → Kare alınca büyük hatalar daha fazla
+                  cezalandırılır</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <div class="w-2 h-2 bg-green-600 rounded-full mt-2 flex-shrink-0"></div>
+                <span><strong>Matematik bize en iyi β₀ ve β₁'i verir</strong> → Optimizasyon çözülebilir!</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matematiksel Formüller -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">📐 MATEMATİKSEL TEMEL</h3>
+
+        <div class="formula-box mb-6">
+          <h4 class="font-bold text-gray-700 mb-2">Doğrusal Regresyon Modeli</h4>
+          <div class="text-lg font-mono bg-white p-3 rounded border text-center">
+            y = β₀ + β₁x + ε
+          </div>
+          <div class="text-sm text-gray-600 mt-3 grid grid-cols-2 gap-3">
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 bg-violet-500 rounded"></div>
+              <span>β₀ = kesim noktası (intercept)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 bg-blue-500 rounded"></div>
+              <span>β₁ = eğim (slope)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 bg-gray-500 rounded"></div>
+              <span>x = bağımsız değişken</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-3 h-3 bg-green-500 rounded"></div>
+              <span>ε = hata terimi</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="formula-box mb-6">
+          <h4 class="font-bold text-gray-700 mb-2">OLS Amacı: Hata Kareleri Toplamını Minimize Et</h4>
+          <div class="text-lg font-mono bg-white p-3 rounded border text-center">
+            min Σ(yᵢ - ŷᵢ)²
+          </div>
+          <div class="text-sm text-gray-600 mt-2 text-center">
+            yᵢ = gerçek değer, ŷᵢ = tahmin edilen değer
+          </div>
+          <div class="mt-3 p-3 bg-yellow-50 rounded border border-yellow-200">
+            <p class="text-sm text-yellow-800">
+              <strong>Hatırlatma:</strong> Bu formül "En Küçük Kareler" isminin kaynağıdır.
+              Hataların karelerini alıp topluyoruz ve bu toplamı minimize ediyoruz.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="formula-box">
+            <h4 class="font-bold text-gray-700 mb-2">β₁ (Eğim) Formülü</h4>
+            <div class="bg-white p-4 rounded border text-sm font-mono text-center">
+              β₁ = Σ[(xᵢ - x̄)(yᵢ - ȳ)] / Σ(xᵢ - x̄)²
+            </div>
+            <div class="mt-3 space-y-2 text-sm text-gray-600">
+              <div class="flex items-start gap-2">
+                <span class="font-semibold">Pay:</span>
+                <span>X ve Y'nin ortalamalardan ne kadar saptığının çarpımı (kovaryans)</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="font-semibold">Payda:</span>
+                <span>X'in ortalamadan sapmalarının karesi (varyans)</span>
+              </div>
+            </div>
+          </div>
+          <div class="formula-box">
+            <h4 class="font-bold text-gray-700 mb-2">β₀ (Kesim) Formülü</h4>
+            <div class="bg-white p-4 rounded border text-sm font-mono text-center">
+              β₀ = ȳ - β₁x̄
+            </div>
+            <div class="mt-3 space-y-2 text-sm text-gray-600">
+              <div class="flex items-start gap-2">
+                <span class="font-semibold">ȳ:</span>
+                <span>Y'nin ortalaması (hedef değişken)</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="font-semibold">x̄:</span>
+                <span>X'in ortalaması (açıklayıcı değişken)</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="font-semibold">β₁x̄:</span>
+                <span>Eğimin ortalama X üzerindeki etkisi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gerçek Hayat Örnekleri -->
+      <div class="p-6 bg-green-50 rounded-lg border border-green-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🏠 GERÇEK HAYAT ÖRNEKLERİ</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-bold text-green-700 mb-2">📈 Ev Fiyat Tahmini</h4>
+            <div class="space-y-3 text-sm">
+              <div class="p-3 bg-white rounded border">
+                <strong>X (Bağımsız):</strong> Metrekare<br>
+                <strong>Y (Bağımlı):</strong> Fiyat<br>
+                <strong>β₀:</strong> Temel arsa değeri (metrekare=0 iken fiyat)<br>
+                <strong>β₁:</strong> Metrekare başına fiyat artışı
+              </div>
+              <p class="text-green-700">
+                <strong>Örnek:</strong> β₀ = 50,000 TL, β₁ = 2,000 TL/m²<br>
+                <em>"Metrekare arttıkça fiyat 2,000 TL/m² oranında artıyor"</em>
+              </p>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold text-blue-700 mb-2">🛒 Satış Tahmini</h4>
+            <div class="space-y-3 text-sm">
+              <div class="p-3 bg-white rounded border">
+                <strong>X (Bağımsız):</strong> Reklam bütçesi<br>
+                <strong>Y (Bağımlı):</strong> Satış miktarı<br>
+                <strong>β₀:</strong> Temel satış (reklamsız)<br>
+                <strong>β₁:</strong> Reklamın satışa etkisi
+              </div>
+              <p class="text-blue-700">
+                <strong>Örnek:</strong> β₀ = 100 adet, β₁ = 5 adet/1,000 TL<br>
+                <em>"Her 1,000 TL reklam bütçesi 5 adet ek satış getiriyor"</em>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- İnteraktif Demo -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🎮 İNTERAKTİF OLS DEMOSU</h3>
+        <p class="text-gray-600 mb-6">Aşağıdaki noktaları sürükleyin ve OLS çizgisinin nasıl otomatik olarak en iyi
+          uyumu bulduğunu görün!</p>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+          <div>
+            <div class="bg-white border rounded-lg p-4">
+              <canvas id="olsCanvas" width="500" height="400"
+                style="border: 1px solid #e5e7eb; border-radius: 0.5rem;"></canvas>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+              <button id="resetPoints" class="btn-secondary py-2">Noktaları Sıfırla</button>
+              <button id="addRandom" class="btn-primary py-2">Rastgele Nokta Ekle</button>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="p-4 bg-gray-50 rounded-lg">
+              <h4 class="font-bold text-gray-800 mb-2">📊 OLS İSTATİSTİKLERİ</h4>
+              <div class="space-y-3 text-sm">
+                <div class="flex justify-between items-center">
+                  <span>Eğim (β₁):</span>
+                  <span id="slopeValue" class="font-mono bg-blue-100 text-blue-800 px-2 py-1 rounded">0.00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span>Kesim (β₀):</span>
+                  <span id="interceptValue"
+                    class="font-mono bg-violet-100 text-violet-800 px-2 py-1 rounded">0.00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span>MSE (Ort. Kare Hata):</span>
+                  <span id="mseValue" class="font-mono bg-red-100 text-red-800 px-2 py-1 rounded">0.00</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span>R² (Açıklama Gücü):</span>
+                  <span id="r2Value" class="font-mono bg-green-100 text-green-800 px-2 py-1 rounded">0.00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-blue-50 rounded-lg">
+              <h4 class="font-bold text-gray-800 mb-2">🎯 CANLI YORUMLAMA</h4>
+              <div id="liveInterpretation" class="text-sm text-gray-700 space-y-2">
+                <p>Noktaları hareket ettirdikçe bu alan otomatik olarak güncellenecek...</p>
+              </div>
+            </div>
+
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-bold text-gray-800 mb-2">💡 PRATİK BİLGİLER</h4>
+              <ul class="text-sm text-gray-700 list-disc list-inside space-y-1">
+                <li><strong>Pozitif β₁:</strong> X artarsa Y de artar (pozitif ilişki)</li>
+                <li><strong>Negatif β₁:</strong> X artarsa Y azalır (negatif ilişki)</li>
+                <li><strong>R² 1'e yakınsa:</strong> Model veriyi çok iyi açıklıyor</li>
+                <li><strong>R² 0'a yakınsa:</strong> Model zayıf açıklama gücüne sahip</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Python Uygulaması -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🐍 PYTHON'DA OLS UYGULAMASI</h3>
+
+        <div class="mb-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+          <h4 class="font-bold text-yellow-800 mb-2">⚠️ ÖNEMLİ UYARI</h4>
+          <p class="text-sm text-yellow-700">
+            OLS sadece <strong>doğrusal ilişkiler</strong> için çalışır. Eğer veriniz doğrusal değilse
+            (eğri şeklindeyse), polinom regresyon veya başka yöntemler düşünmelisiniz.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">Manuel Hesaplama (Temel Anlayış İçin)</h4>
+            <pre class="bg-gray-900 text-gray-100 p-4 rounded text-sm overflow-x-auto"><code>import numpy as np
+
+# Örnek veri - Ev fiyatları
+X = np.array([85, 70, 120, 55, 150])  # Metrekare
+y = np.array([2100000, 1650000, 2850000, 980000, 3600000])  # Fiyat
+
+# OLS formülleri ile manuel hesaplama
+def manual_ols(X, y):
+    n = len(X)
+    x_mean = np.mean(X)
+    y_mean = np.mean(y)
+    
+    # β1 (eğim) hesapla - Metrekare başına fiyat artışı
+    numerator = np.sum((X - x_mean) * (y - y_mean))
+    denominator = np.sum((X - x_mean) ** 2)
+    beta_1 = numerator / denominator
+    
+    # β0 (kesim) hesapla - Temel arsa değeri
+    beta_0 = y_mean - beta_1 * x_mean
+    
+    return beta_0, beta_1
+
+beta_0, beta_1 = manual_ols(X, y)
+print(f"Temel arsa değeri (β0): {beta_0:,.0f} TL")
+print(f"Metrekare başına artış (β1): {beta_1:,.0f} TL/m²")
+
+# Tahmin yapalım
+tahmin_100m2 = beta_0 + beta_1 * 100
+print(f"100m² ev tahmini: {tahmin_100m2:,.0f} TL")</code></pre>
+          </div>
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">Scikit-learn ile (Gerçek Projeler İçin)</h4>
+            <pre class="bg-gray-900 text-gray-100 p-4 rounded text-sm overflow-x-auto"><code>from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import numpy as np
+
+# Veriyi hazırla (2D array olmalı)
+X = np.array([85, 70, 120, 55, 150]).reshape(-1, 1)  # Metrekare
+y = np.array([2100000, 1650000, 2850000, 980000, 3600000])  # Fiyat
+
+# Modeli oluştur ve eğit
+model = LinearRegression()
+model.fit(X, y)
+
+# Katsayıları al
+beta_0 = model.intercept_
+beta_1 = model.coef_[0]
+
+print(f"Temel arsa değeri (β0): {beta_0:,.0f} TL")
+print(f"Metrekare başına artış (β1): {beta_1:,.0f} TL/m²")
+
+# Tahmin yap
+y_pred = model.predict(X)
+
+# Model performansı
+mse = mean_squared_error(y, y_pred)
+r2 = r2_score(y, y_pred)
+
+print(f"MSE: {mse:,.0f}")
+print(f"R²: {r2:.3f}")  # Modelin açıklama gücü
+
+# Yeni tahmin
+yeni_ev = np.array([[100]])  # 100m² ev
+tahmin = model.predict(yeni_ev)
+print(f"100m² ev tahmini: {tahmin[0]:,.0f} TL")</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Özet ve Sonraki Adım -->
+      <div class="p-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-2xl border border-purple-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-3">✅ ÖĞRENDİKLERİMİZ</h3>
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>OLS en iyi uyum çizgisini bulur</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Hata karelerinin toplamını minimize eder</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>β₀ (kesim) ve β₁ (eğim) verir</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>R² modelin açıklama gücünü gösterir</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Sadece doğrusal ilişkiler için çalışır</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Gerçek hayatta yaygın olarak kullanılır</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasyon -->
+      <div class="flex justify-between pt-6 border-t border-gray-200">
+        <a href="modul4.html"
+          class="px-4 py-2 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center">
+          ← Modül 4 Ana Sayfa
+        </a>
+        <a href="modul4-2.html"
+          class="px-4 py-2 bg-violet-600 text-white font-semibold rounded-lg hover:bg-violet-700 inline-flex items-center">
+          Sonraki: 4.2 Eğitim & Doğrulama →
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+        <div class="flex flex-wrap gap-3">
+          <a href="../../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+          <a href="../modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+          <a href="../modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+          <a href="../modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+          <a href="../modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+          <a href="../modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+        </div>
+        <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // OLS Canvas Uygulaması
+    const canvas = document.getElementById('olsCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let points = [
+      { x: 100, y: 200 },
+      { x: 200, y: 150 },
+      { x: 300, y: 250 },
+      { x: 400, y: 100 },
+      { x: 500, y: 300 }
+    ];
+
+    let draggedPoint = null;
+
+    // OLS hesaplama fonksiyonu
+    function calculateOLS() {
+      const n = points.length;
+      const xValues = points.map(p => p.x);
+      const yValues = points.map(p => p.y);
+
+      const xMean = xValues.reduce((a, b) => a + b, 0) / n;
+      const yMean = yValues.reduce((a, b) => a + b, 0) / n;
+
+      let numerator = 0;
+      let denominator = 0;
+
+      for (let i = 0; i < n; i++) {
+        numerator += (xValues[i] - xMean) * (yValues[i] - yMean);
+        denominator += (xValues[i] - xMean) ** 2;
+      }
+
+      const beta1 = denominator !== 0 ? numerator / denominator : 0;
+      const beta0 = yMean - beta1 * xMean;
+
+      // MSE ve R² hesapla
+      let ssRes = 0;
+      let ssTot = 0;
+
+      for (let i = 0; i < n; i++) {
+        const yPred = beta0 + beta1 * xValues[i];
+        ssRes += (yValues[i] - yPred) ** 2;
+        ssTot += (yValues[i] - yMean) ** 2;
+      }
+
+      const mse = ssRes / n;
+      const r2 = ssTot !== 0 ? 1 - (ssRes / ssTot) : 0;
+
+      return { beta0, beta1, mse, r2 };
+    }
+
+    // Canlı yorumlama fonksiyonu
+    function updateLiveInterpretation(beta0, beta1, r2) {
+      const interpretation = document.getElementById('liveInterpretation');
+
+      let relationship = "";
+      if (beta1 > 0.1) relationship = "💹 Güçlü pozitif ilişki";
+      else if (beta1 > 0) relationship = "↗️ Zayıf pozitif ilişki";
+      else if (beta1 < -0.1) relationship = "🔻 Güçlü negatif ilişki";
+      else if (beta1 < 0) relationship = "↙️ Zayıf negatif ilişki";
+      else relationship = "➡️ İlişki yok";
+
+      let explanation = "";
+      if (r2 > 0.8) explanation = "🎯 Mükemmel açıklama gücü";
+      else if (r2 > 0.6) explanation = "✅ İyi açıklama gücü";
+      else if (r2 > 0.4) explanation = "⚠️ Orta açıklama gücü";
+      else explanation = "❌ Zayıf açıklama gücü";
+
+      interpretation.innerHTML = `
+        <div class="flex justify-between">
+          <span>İlişki Türü:</span>
+          <span class="font-semibold">${relationship}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Açıklama Gücü:</span>
+          <span class="font-semibold">${explanation}</span>
+        </div>
+        <div class="mt-2 p-2 bg-white rounded border text-xs">
+          <strong>Yorum:</strong> X'teki 1 birim değişim, Y'de <strong>${beta1.toFixed(2)}</strong> birim değişime yol açıyor.
+          Model verinin <strong>${(r2 * 100).toFixed(1)}%</strong>'sini açıklıyor.
+        </div>
+      `;
+    }
+
+    // Çizim fonksiyonu
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Izgara çiz
+      ctx.strokeStyle = '#f3f4f6';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= canvas.width; x += 50) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= canvas.height; y += 50) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      // OLS çizgisini hesapla ve çiz
+      const { beta0, beta1, mse, r2 } = calculateOLS();
+
+      // Çizgiyi çiz
+      ctx.strokeStyle = '#8b5cf6';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const y1 = beta0 + beta1 * 0;
+      const y2 = beta0 + beta1 * canvas.width;
+      ctx.moveTo(0, y1);
+      ctx.lineTo(canvas.width, y2);
+      ctx.stroke();
+
+      // Noktaları çiz
+      points.forEach(point => {
+        ctx.fillStyle = '#3b82f6';
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 8, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // İstatistikleri güncelle
+      document.getElementById('slopeValue').textContent = beta1.toFixed(2);
+      document.getElementById('interceptValue').textContent = beta0.toFixed(2);
+      document.getElementById('mseValue').textContent = mse.toFixed(2);
+      document.getElementById('r2Value').textContent = r2.toFixed(2);
+
+      // Canlı yorumlamayı güncelle
+      updateLiveInterpretation(beta1, beta0, r2);
+    }
+
+    // Fare olayları
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // En yakın noktayı bul
+      for (let point of points) {
+        const dx = point.x - x;
+        const dy = point.y - y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < 15) {
+          draggedPoint = point;
+          break;
+        }
+      }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (draggedPoint) {
+        const rect = canvas.getBoundingClientRect();
+        draggedPoint.x = e.clientX - rect.left;
+        draggedPoint.y = e.clientY - rect.top;
+        draw();
+      }
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      draggedPoint = null;
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      draggedPoint = null;
+    });
+
+    // Buton olayları
+    document.getElementById('resetPoints').addEventListener('click', () => {
+      points = [
+        { x: 100, y: 200 },
+        { x: 200, y: 150 },
+        { x: 300, y: 250 },
+        { x: 400, y: 100 },
+        { x: 500, y: 300 }
+      ];
+      draw();
+    });
+
+    document.getElementById('addRandom').addEventListener('click', () => {
+      points.push({
+        x: Math.random() * 400 + 50,
+        y: Math.random() * 350 + 25
+      });
+      draw();
+    });
+
+    // İlk çizimi yap
+    draw();
+  </script>
+</body>
+
+</html>

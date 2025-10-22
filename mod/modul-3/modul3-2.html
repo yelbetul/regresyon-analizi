@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.2: Sayısal Verilerin Ölçeklendirilmesi (Standardizasyon & Min–Max)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: .75rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #06b6d4, #0ea5e9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .module-badge {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .explanation-box {
+      background: #f0f9ff;
+      border-left: 4px solid #06b6d4;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 0.5rem;
+    }
+
+    .interactive-demo {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .demo-item {
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .demo-item:hover {
+      transform: scale(1.05);
+    }
+
+    .demo-item.active {
+      border-color: #06b6d4;
+      background: #f0f9ff;
+    }
+
+    table th,
+    table td {
+      border: 1px solid #e5e7eb;
+      padding: .35rem;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="modul3-1.html" class="text-sm font-semibold text-gray-700 hover:text-black">← 3.1</a>
+      <div class="hidden md:flex items-center gap-2">
+        <span class="text-sm bg-sky-50 text-sky-700 px-2 py-0.5 rounded">Adım 3.2</span>
+        <span class="text-base font-bold">Sayısal Verilerin Ölçeklendirilmesi</span>
+      </div>
+      <a href="modul3-3.html" class="text-sm font-semibold text-gray-700 hover:text-black">3.3 →</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-10 space-y-10">
+
+    <!-- MODÜL BAŞLIĞI -->
+    <section class="text-center space-y-4">
+      <div class="module-badge inline-block">MODÜL 3.2</div>
+      <h1 class="text-4xl sm:text-5xl font-extrabold title-grad">
+        Standardizasyon & Min-Max: Sayıları Aynı Ölçeğe Getirme
+      </h1>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+        Elmaları ve filleri aynı terazide tartmak! 🍎⚖️🐘<br>
+        Farklı ölçekteki sayıları modelin anlayacağı ortak bir dile çevirin.
+      </p>
+    </section>
+
+    <!-- KONU ANLATIMI -->
+    <section class="p-6 card border-l-4 border-sky-600 space-y-6">
+      <h2 class="text-2xl font-bold text-sky-800">Neden Ölçeklendirme Gerekli?</h2>
+
+      <div class="explanation-box">
+        <h3 class="font-bold text-sky-800 text-lg mb-2">⚖️ Problem: Büyük Sayılar Küçük Sayıları Ezer</h3>
+        <p class="text-gray-700">
+          Modeliniz <strong>metrekare (50-200)</strong> ve <strong>oda sayısı (1-6)</strong> gibi farklı ölçekteki
+          sayıları aynı anda değerlendirirken, büyük sayılar küçük sayıların etkisini maskeler.
+          Bu da modelin yanlış öğrenmesine yol açar.
+        </p>
+      </div>
+
+      <!-- INTERAKTİF DEMO -->
+      <div class="interactive-demo">
+        <h3 class="font-bold text-gray-800 mb-4">🎮 Hemen Deneyin: Hangi Ölçeklendirme Yöntemi?</h3>
+
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="demo-item text-center p-4 bg-blue-50 rounded-lg" onclick="selectMethod('z')" id="methodZ">
+            <div class="text-3xl mb-2">📊</div>
+            <div class="font-semibold text-sky-700">Standardizasyon (Z-Skoru)</div>
+            <p class="text-sm text-gray-600 mt-2">Ortalama: 0, Standart Sapma: 1</p>
+            <div class="text-xs text-sky-600 mt-1">100 → -0.5, 200 → +1.2</div>
+          </div>
+          <div class="demo-item text-center p-4 bg-purple-50 rounded-lg" onclick="selectMethod('minmax')"
+            id="methodMinMax">
+            <div class="text-3xl mb-2">🎯</div>
+            <div class="font-semibold text-purple-700">Min-Max [0,1]</div>
+            <p class="text-sm text-gray-600 mt-2">Minimum: 0, Maksimum: 1</p>
+            <div class="text-xs text-purple-600 mt-1">100 → 0.33, 200 → 1.00</div>
+          </div>
+        </div>
+
+        <div id="methodExplanation" class="bg-white p-4 rounded-lg border">
+          <h4 class="font-semibold text-gray-700 mb-2" id="methodTitle">Standardizasyon Seçildi</h4>
+          <p class="text-sm text-gray-600" id="methodDesc">
+            <strong>Formül:</strong> (Değer - Ortalama) / Standart Sapma<br>
+            <strong>En iyi kullanım:</strong> Lineer modeller, Lasso/Ridge, KNN, PCA
+          </p>
+        </div>
+      </div>
+
+      <!-- ÖNEMLİ KURALLAR -->
+      <div class="bg-amber-50 p-4 rounded-lg border-l-4 border-amber-400">
+        <h4 class="font-bold text-amber-800 mb-2">⚠️ Kritik Kural: Train/Test Ayrımı</h4>
+        <p class="text-sm text-amber-700">
+          Ölçeklendirme parametreleri <strong>sadece eğitim verisi</strong> üzerinden hesaplanır ve
+          aynı parametreler test verisine uygulanır. Aksi takdirde "veri sızıntısı" olur ve model
+          gerçek performansını göstermez!
+        </p>
+      </div>
+
+      <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-400">
+        <h4 class="font-bold text-green-800 mb-2">✅ Hangisini Kullanmalıyım?</h4>
+        <div class="grid md:grid-cols-2 gap-4 text-sm text-green-700">
+          <div>
+            <strong>Standardizasyon (Z) kullan:</strong>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li>Lineer Regresyon, Lasso, Ridge</li>
+              <li>K-Nearest Neighbors (KNN)</li>
+              <li>Principal Component Analysis (PCA)</li>
+              <li>Aykırı değerler varsa</li>
+            </ul>
+          </div>
+          <div>
+            <strong>Min-Max kullan:</strong>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li>Yapay Sinir Ağları</li>
+              <li>Görüntü işleme (piksel değerleri)</li>
+              <li>Oranlar ve yüzdeler</li>
+              <li>Sabit aralık gerektiğinde</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERİ & AYARLAR -->
+    <section class="p-6 card border-l-4 border-sky-500 space-y-4">
+      <h2 class="text-2xl font-bold text-sky-700">🔬 Gerçek Veri ile Deneyin</h2>
+
+      <textarea id="csvInput" class="w-full h-40 p-3 border rounded mono text-xs">metrekare,oda_sayisi,bina_yasi,fiyat
+120,3,8,3200000
+80,2,15,2800000
+100,2,10,2600000
+70,2,25,2200000
+60,1,30,1800000
+140,4,5,3600000
+110,3,12,3000000</textarea>
+
+      <div class="grid md:grid-cols-3 gap-3 text-sm">
+        <label class="flex flex-col">
+          <span class="font-semibold mb-1">Sayısal Kolonlar</span>
+          <input id="numCols" type="text" value="metrekare,oda_sayisi,bina_yasi" class="w-full p-2 border rounded">
+        </label>
+        <label class="flex flex-col">
+          <span class="font-semibold mb-1">Hedef (Y) - Ölçeklenmez!</span>
+          <input id="targetCol" type="text" value="fiyat" class="w-full p-2 border rounded">
+        </label>
+        <label class="flex items-center gap-2 mt-6">
+          <input id="centerOnly" type="checkbox">
+          <span class="font-semibold">Sadece ortalamayı 0'a çek</span>
+        </label>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-3 text-sm items-center">
+        <div class="flex items-center gap-2">
+          <input type="radio" name="method" value="z" checked id="radioZ">
+          <span>Standardizasyon (Z)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="radio" name="method" value="minmax" id="radioMinMax">
+          <span>Min–Max [0,1]</span>
+        </div>
+        <button id="runScale" class="px-4 py-2 bg-sky-600 text-white rounded hover:bg-sky-700 font-semibold">
+          🚀 Ölçeklendirmeyi Uygula
+        </button>
+      </div>
+
+      <div id="leakWarn" class="text-xs text-amber-700 font-medium"></div>
+    </section>
+
+    <!-- ÖNCE / SONRA TABLOLAR -->
+    <section class="p-6 card border-l-4 border-sky-700 space-y-4">
+      <h2 class="text-2xl font-bold text-sky-800">📊 Sonuçları Karşılaştırın</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-semibold text-gray-700 mb-2">Önce (Ham Veri)</h3>
+          <table id="tblBefore" class="w-full text-xs rounded border"></table>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-700 mb-2">Sonra (Ölçeklendirilmiş)</h3>
+          <table id="tblAfter" class="w-full text-xs rounded border"></table>
+        </div>
+      </div>
+
+      <!-- Özet istatistikler -->
+      <div class="grid md:grid-cols-2 gap-6 mt-6">
+        <div class="p-4 card border">
+          <h3 class="font-bold text-gray-800 mb-2">📈 İstatistikler (Önce)</h3>
+          <pre id="statsBefore" class="mono text-xs bg-gray-50 p-3 rounded overflow-auto">–</pre>
+        </div>
+        <div class="p-4 card border">
+          <h3 class="font-bold text-gray-800 mb-2">📉 İstatistikler (Sonra)</h3>
+          <pre id="statsAfter" class="mono text-xs bg-gray-50 p-3 rounded overflow-auto">–</pre>
+        </div>
+      </div>
+
+      <!-- Scatter Önce/Sonra -->
+      <div class="mt-6 grid md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-semibold text-gray-700 mb-2">Dağılım Grafiği (Önce)</h3>
+          <canvas id="scattBefore" width="520" height="300" class="w-full rounded shadow"></canvas>
+        </div>
+        <div>
+          <h3 class="font-semibold text-gray-700 mb-2">Dağılım Grafiği (Sonra)</h3>
+          <canvas id="scattAfter" width="520" height="300" class="w-full rounded shadow"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- KOD ŞABLONU -->
+    <section class="p-6 card border-l-4 border-gray-400 space-y-4">
+      <h2 class="text-xl font-bold text-gray-800">💻 Gerçek Kod Örneği</h2>
+      <pre class="mono text-xs bg-gray-900 text-gray-100 p-3 rounded overflow-auto">
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LinearRegression
+
+# Ölçeklendirilecek sayısal sütunlar
+num_cols = ["metrekare", "oda_sayisi", "bina_yasi"]
+
+# Standardizasyon seçeneği
+scale = StandardScaler()  # veya MinMaxScaler()
+
+# Tüm ön işlemleri birleştir
+preprocess = ColumnTransformer(
+    transformers=[("num", scale, num_cols)],
+    remainder="drop"  # Diğer sütunları at (hedef Y'yi asla ölçekleme!)
+)
+
+# Model pipeline'ı oluştur
+pipe = Pipeline([
+    ("prep", preprocess),
+    ("model", LinearRegression())
+])
+
+# ⚠️ ÖNEMLİ: Ölçeklendirmeyi sadece eğitim verisiyle fit et!
+# X_train, X_test, y_train, y_test = train_test_split(X, y)
+# pipe.fit(X_train, y_train)  # ← Sadece burada ölçek parametreleri hesaplanır
+# y_pred = pipe.predict(X_test)  # ← Test verisi eğitim parametreleriyle ölçeklenir
+</pre>
+    </section>
+
+    <div class="flex justify-between">
+      <a href="modul3-1.html" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 font-semibold">← Geri:
+        3.1</a>
+      <a href="modul3-3.html" class="px-4 py-2 bg-sky-700 text-white rounded hover:bg-sky-800 font-semibold">İleri: 3.3
+        →</a>
+    </div>
+
+  </main>
+
+  <footer class="bg-gray-800 text-white text-center py-8 mt-12 text-sm">
+    © 2025 Regresyon Analizi Kılavuzu
+  </footer>
+
+  <script>
+    // Interaktif demo fonksiyonları
+    function selectMethod(method) {
+      // Tüm demo item'ları resetle
+      document.getElementById('methodZ').classList.remove('active');
+      document.getElementById('methodMinMax').classList.remove('active');
+
+      // Radio butonları sync et
+      document.getElementById('radioZ').checked = (method === 'z');
+      document.getElementById('radioMinMax').checked = (method === 'minmax');
+
+      // Seçili method'u aktif yap
+      if (method === 'z') {
+        document.getElementById('methodZ').classList.add('active');
+        document.getElementById('methodTitle').textContent = 'Standardizasyon (Z-Skoru) Seçildi';
+        document.getElementById('methodDesc').innerHTML = `
+          <strong>Formül:</strong> (Değer - Ortalama) / Standart Sapma<br>
+          <strong>En iyi kullanım:</strong> Lineer modeller, Lasso/Ridge, KNN, PCA<br>
+          <strong>Avantaj:</strong> Aykırı değerlere karşı daha dayanıklı
+        `;
+      } else {
+        document.getElementById('methodMinMax').classList.add('active');
+        document.getElementById('methodTitle').textContent = 'Min-Max [0,1] Seçildi';
+        document.getElementById('methodDesc').innerHTML = `
+          <strong>Formül:</strong> (Değer - Minimum) / (Maksimum - Minimum)<br>
+          <strong>En iyi kullanım:</strong> Yapay sinir ağları, görüntü işleme<br>
+          <strong>Avantaj:</strong> Sabit [0,1] aralığı sağlar
+        `;
+      }
+    }
+
+    // Sayfa yüklendiğinde default method'u göster
+    window.addEventListener('load', () => {
+      selectMethod('z');
+    });
+
+    // Radio buton değişikliklerini dinle
+    document.getElementById('radioZ').addEventListener('change', () => selectMethod('z'));
+    document.getElementById('radioMinMax').addEventListener('change', () => selectMethod('minmax'));
+
+    // ---------- yardımcı fonksiyonlar ----------
+    function parseCSV(t) {
+      const lines = (t || '').trim().split(/\n+/);
+      const header = lines[0].split(',').map(s => s.trim());
+      const rows = lines.slice(1).map(ln => ln.split(',').map(s => s.trim()));
+      return { header, rows };
+    }
+
+    function renderTable(tbl, header, rows) {
+      tbl.innerHTML = "";
+      const thead = document.createElement("thead");
+      const trh = document.createElement("tr");
+      header.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        th.className = "bg-gray-100 font-semibold";
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      tbl.appendChild(thead);
+      const tb = document.createElement("tbody");
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        r.forEach(v => {
+          const td = document.createElement("td");
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+    }
+
+    function mean(a) { return a.reduce((s, v) => s + v, 0) / (a.length || 1); }
+    function std(a) { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) * (v - m)))); }
+    function min(a) { return Math.min(...a); }
+    function max(a) { return Math.max(...a); }
+
+    // scatter çizimi
+    function drawScatter(canvasId, xvals, yvals) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      if (!xvals.length || !yvals.length) return;
+
+      const pad = 35, w = c.width - 2 * pad, h = c.height - 2 * pad;
+      const minX = Math.min(...xvals), maxX = Math.max(...xvals);
+      const minY = Math.min(...yvals), maxY = Math.max(...yvals);
+
+      const sx = v => pad + (v - minX) * (w / ((maxX - minX) || 1));
+      const sy = v => c.height - pad - (v - minY) * (h / ((maxY - minY) || 1));
+
+      // Eksenler
+      ctx.strokeStyle = "#e5e7eb";
+      ctx.beginPath();
+      ctx.moveTo(pad, c.height - pad);
+      ctx.lineTo(c.width - pad, c.height - pad);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(pad, pad);
+      ctx.lineTo(pad, c.height - pad);
+      ctx.stroke();
+
+      // Noktalar
+      for (let i = 0; i < xvals.length; i++) {
+        ctx.fillStyle = "rgba(14,165,233,0.9)";
+        ctx.beginPath();
+        ctx.arc(sx(xvals[i]), sy(yvals[i]), 4, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+
+    // kolon bazlı istatistik metni
+    function statsPerColumn(header, rows, numCols) {
+      const idxs = numCols.map(n => header.indexOf(n)).filter(i => i >= 0);
+      const cols = idxs.map(i => rows.map(r => parseFloat(r[i])));
+      const lines = [];
+      idxs.forEach((i, k) => {
+        const name = header[i];
+        const arr = cols[k];
+        lines.push(`${name} → Ort=${mean(arr).toFixed(3)} | Std=${std(arr).toFixed(3)} | Min=${min(arr).toFixed(3)} | Max=${max(arr).toFixed(3)}`);
+      });
+      return lines.join("\n");
+    }
+
+    // ---------- ana işlem ----------
+    document.getElementById("runScale").addEventListener("click", () => {
+      const csv = parseCSV(document.getElementById("csvInput").value);
+      const numCols = document.getElementById("numCols").value.split(",").map(s => s.trim()).filter(Boolean);
+      const target = (document.getElementById("targetCol").value || "").trim();
+      const method = document.querySelector('input[name="method"]:checked').value;
+      const centerOnly = document.getElementById("centerOnly").checked;
+
+      // leakage uyarısı
+      const leakWarn = document.getElementById("leakWarn");
+      if (numCols.includes(target) && target.length > 0) {
+        leakWarn.textContent = "⚠️ Hedef sütunu (Y) asla ölçeklenmez! Lütfen Y'yi sayısal kolonlar listesinden çıkarın.";
+      } else {
+        leakWarn.textContent = "";
+      }
+
+      // tabloları "önce" göster
+      renderTable(document.getElementById("tblBefore"), csv.header, csv.rows);
+
+      // num indeksleri
+      const idxs = numCols.map(n => csv.header.indexOf(n));
+      const valid = idxs.every(i => i >= 0);
+      if (!valid) {
+        alert("Sayısal kolon adlarını kontrol edin. Tüm kolonlar CSV başlığında bulunmalı.");
+        return;
+      }
+
+      // fit parametreleri
+      const params = {};
+      idxs.forEach((i, k) => {
+        const col = csv.rows.map(r => parseFloat(r[i]));
+        const m = mean(col), s = std(col), mn = min(col), mx = max(col);
+        params[numCols[k]] = { m, s: s || 1, mn, mx };
+      });
+
+      // transform
+      const afterHeader = csv.header.slice();
+      const afterRows = csv.rows.map(r => {
+        const out = r.slice();
+        idxs.forEach((i, k) => {
+          const name = numCols[k];
+          const v = parseFloat(r[i]);
+          let transformed;
+
+          if (method === 'z') {
+            transformed = centerOnly ? (v - params[name].m) : ((v - params[name].m) / (params[name].s || 1));
+          } else {
+            const denom = (params[name].mx - params[name].mn) || 1;
+            transformed = (v - params[name].mn) / denom;
+          }
+          out[i] = transformed.toFixed(4);
+        });
+        return out;
+      });
+
+      renderTable(document.getElementById("tblAfter"), afterHeader, afterRows);
+
+      // istatistikler
+      document.getElementById("statsBefore").textContent = statsPerColumn(csv.header, csv.rows, numCols);
+      document.getElementById("statsAfter").textContent = statsPerColumn(afterHeader, afterRows, numCols);
+
+      // scatter grafikleri
+      try {
+        const usable = numCols.filter(n => csv.header.includes(n));
+        if (usable.length >= 2) {
+          const i1 = csv.header.indexOf(usable[0]);
+          const i2 = csv.header.indexOf(usable[1]);
+          const x0 = csv.rows.map(r => parseFloat(r[i1]));
+          const y0 = csv.rows.map(r => parseFloat(r[i2]));
+          drawScatter("scattBefore", x0, y0);
+
+          const j1 = afterHeader.indexOf(usable[0]);
+          const j2 = afterHeader.indexOf(usable[1]);
+          const xs = afterRows.map(r => parseFloat(r[j1]));
+          const ys = afterRows.map(r => parseFloat(r[j2]));
+          drawScatter("scattAfter", xs, ys);
+        }
+      } catch (e) {
+        console.log("Scatter çizim hatası:", e);
+      }
+    });
+
+    // sayfa açılır açılmaz çalıştır
+    document.getElementById("runScale").click();
+  </script>
+</body>
+
+</html>

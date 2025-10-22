@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modül 5: Model Değerlendirme ve Yorumlama</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .module-card {
+      transition: all 0.3s ease;
+      border-top: 4px solid;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .code {
+      background: #0b1021;
+      color: #e5e7eb;
+      border-radius: .5rem;
+      padding: 1rem;
+      overflow: auto
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-gray-700 hover:text-black flex items-center gap-2" href="../modul-4/modul4.html">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 4: Modelleme
+        </a>
+      </h1>
+      <nav class="hidden md:flex items-center gap-4">
+        <div class="flex items-center gap-2 bg-blue-100 px-3 py-1 rounded-full">
+          <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
+          <span class="text-sm font-semibold text-blue-800">Adım 5/5</span>
+        </div>
+        <span class="text-lg font-bold text-gray-800">Değerlendirme & Yorumlama</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-blue-600 space-y-8">
+      <!-- Hero Section -->
+      <div class="text-center space-y-6">
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-100 to-green-100 px-4 py-2 rounded-full">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd" />
+          </svg>
+          <span class="text-sm font-semibold text-blue-700">Final Aşaması</span>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-extrabold title-grad">Modül 5: Değerlendirme ve Yorumlama</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          Modelinizin <strong>gerçek dünyada ne kadar iyi çalıştığını</strong> ölçme ve sonuçları <strong>iş kararlarına
+            dönüştürme</strong> zamanı!
+          Bu modülde, metrikleri derinlemesine anlayacak ve modellerinizi yorumlayabileceksiniz.
+        </p>
+      </div>
+
+      <!-- İlerleme Göstergesi -->
+      <div class="p-6 bg-gradient-to-r from-blue-50 to-green-50 rounded-2xl border border-blue-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">🎯 Modül Hedefleri</h3>
+          <div class="flex items-center gap-2">
+            <div class="w-32 bg-white rounded-full h-2">
+              <div class="bg-blue-600 h-2 rounded-full" style="width: 0%"></div>
+            </div>
+            <span class="text-sm text-gray-600">0/2 tamamlandı</span>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-teal-600 font-bold">Metrik Laboratuvarı</div>
+            <div class="text-gray-500">R², RMSE, MAE Analizi</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-amber-600 font-bold">Yorumlama</div>
+            <div class="text-gray-500">İş Kararlarına Dönüşüm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hızlı Başlangıç Demo -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">⚡ Hızlı Gösteri: Model Performansı</h3>
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <div class="bg-white border rounded-lg p-4">
+              <canvas id="metricsDemo" width="500" height="300"
+                class="w-full rounded-lg border border-gray-200"></canvas>
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+              <div class="p-2 bg-blue-50 rounded">
+                <div class="font-bold text-blue-700" id="r2Value">R²: 0.00</div>
+              </div>
+              <div class="p-2 bg-green-50 rounded">
+                <div class="font-bold text-green-700" id="rmseValue">RMSE: 0.00</div>
+              </div>
+              <div class="p-2 bg-purple-50 rounded">
+                <div class="font-bold text-purple-700" id="maeValue">MAE: 0.00</div>
+              </div>
+            </div>
+            <div class="mt-4 flex gap-2 justify-center">
+              <button onclick="improveModel()"
+                class="px-4 py-2 bg-green-100 text-green-700 rounded-lg text-sm hover:bg-green-200">
+                Modeli İyileştir
+              </button>
+              <button onclick="addNoise()"
+                class="px-4 py-2 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200">
+                Gürültü Ekle
+              </button>
+              <button onclick="resetDemo()"
+                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">
+                Sıfırla
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 bg-teal-50 rounded-lg">
+              <h4 class="font-bold text-teal-800 mb-2">🎯 R² (Açıklama Gücü)</h4>
+              <p class="text-sm text-teal-700">
+                <strong>0-1 arası</strong> değer alır. 1'e yakın olması modelin veriyi iyi açıkladığını gösterir.
+                "Değişkenler hedefin %XX'sini açıklıyor" deriz.
+              </p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-bold text-green-800 mb-2">📈 RMSE (Kök Ort. Kare Hata)</h4>
+              <p class="text-sm text-green-700">
+                <strong>Gerçek birimde</strong> ortalama hata miktarı. "Tahminler ortalama ±X birim hata yapıyor" deriz.
+                Düşük olması iyidir.
+              </p>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-lg">
+              <h4 class="font-bold text-purple-800 mb-2">💡 MAE (Ort. Mutlak Hata)</h4>
+              <ul class="text-sm text-purple-700 list-disc list-inside space-y-1">
+                <li>RMSE'den daha az aşırı değerlerden etkilenir</li>
+                <li>"Ortalama X birim hata var" şeklinde yorumlanır</li>
+                <li>İş birimleri için daha anlaşılır</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modül Kartları -->
+      <div class="space-y-6">
+        <h3 class="text-2xl font-bold text-gray-800 text-center">📚 Modül İçeriği</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- 5.1 Metrikler Laboratuvarı -->
+          <a href="modul5-1.html" class="module-card p-6 bg-white border-t-teal-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center group-hover:bg-teal-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-teal-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-teal-100 text-teal-800 px-2 py-1 rounded">Analiz</span>
+            </div>
+            <h3 class="text-xl font-bold text-teal-700 mb-2">5.1. Metrikler Laboratuvarı</h3>
+            <p class="text-sm text-gray-600 mb-4">R², RMSE, MAE interaktif analiz ve görselleştirme</p>
+            <div class="flex items-center justify-between">
+              <span class="text-teal-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-teal-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-teal-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-teal-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+
+          <!-- 5.2 Yorumlama ve İş Kararı -->
+          <a href="modul5-2.html" class="module-card p-6 bg-white border-t-amber-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center group-hover:bg-amber-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-1 rounded">Uzman</span>
+            </div>
+            <h3 class="text-xl font-bold text-amber-700 mb-2">5.2. Yorumlama & İş Kararı</h3>
+            <p class="text-sm text-gray-600 mb-4">Katsayı analizi, önem skorları ve karar destek sistemleri</p>
+            <div class="flex items-center justify-between">
+              <span class="text-amber-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-amber-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-amber-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-amber-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Pratik Örnekler -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Değerlendirme Senaryoları -->
+        <div class="p-6 card border border-gray-200">
+          <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Gerçek Hayat Senaryoları</h3>
+          <div class="space-y-4">
+            <div class="p-4 bg-blue-50 rounded-lg">
+              <h4 class="font-semibold text-blue-800 mb-2">Ev Fiyat Tahmini</h4>
+              <p class="text-sm text-blue-700">R² = 0.85 → <strong>Değişkenler fiyatın %85'ini açıklıyor</strong></p>
+              <p class="text-sm text-blue-600">RMSE = 50,000 TL → <strong>Ortalama ±50K TL hata</strong></p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-semibold text-green-800 mb-2">Müşteri Harcaması</h4>
+              <p class="text-sm text-green-700">R² = 0.65 → <strong>Orta düzey açıklama gücü</strong></p>
+              <p class="text-sm text-green-600">MAE = 120 TL → <strong>Aylık ortalama 120 TL hata</strong></p>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-lg">
+              <h4 class="font-semibold text-purple-800 mb-2">Üretim Verimliliği</h4>
+              <p class="text-sm text-purple-700">R² = 0.45 → <strong>İyileştirme gerekiyor</strong></p>
+              <p class="text-sm text-purple-600">RMSE = 8 ünite → <strong>Günlük 8 ünite hata payı</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hızlı Başlangıç Kodu -->
+        <div class="p-6 card border border-gray-200">
+          <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 Değerlendirme Kodu</h3>
+          <pre class="code text-xs"><code>from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
+import numpy as np
+
+# Gerçek ve tahmin değerleri
+y_true = [100, 200, 300, 400, 500]
+y_pred = [110, 190, 320, 380, 520]
+
+# Metrikleri hesapla
+r2 = r2_score(y_true, y_pred)
+rmse = np.sqrt(mean_squared_error(y_true, y_pred))
+mae = mean_absolute_error(y_true, y_pred)
+
+print(f"R² Skoru: {r2:.3f}")
+print(f"RMSE: {rmse:.2f}")
+print(f"MAE: {mae:.2f}")
+
+# Yorumlama
+if r2 > 0.7:
+    print("✅ Mükemmel açıklama gücü!")
+elif r2 > 0.5:
+    print("⚠️ Orta düzey, iyileştirme gerekebilir")
+else:
+    print("❌ Düşük performans, model revize edilmeli")</code></pre>
+          <button class="mt-4 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black text-sm w-full">
+            Kodu Kopyala
+          </button>
+        </div>
+      </div>
+
+      <!-- Başarı Sertifikası -->
+      <div class="p-6 bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl border border-green-200 text-center">
+        <div
+          class="w-20 h-20 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+              clip-rule="evenodd" />
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">🎉 Tebrikler! Yolculuğun Sonuna Yaklaşıyorsun</h3>
+        <p class="text-gray-600 mb-4">
+          Bu modülü tamamladığınızda, regresyon analizinin tüm aşamalarını öğrenmiş olacaksınız.
+          Artık veriden değer yaratma becerisine sahipsiniz!
+        </p>
+      </div>
+
+      <!-- Mini Görev -->
+      <div class="p-6 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl border border-amber-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-4">🎯 Final Görevi: Senaryo Analizi</h3>
+        <div class="space-y-4">
+          <div class="p-4 bg-white rounded-lg">
+            <p class="text-sm text-gray-600 mb-4">Aşağıdaki senaryoları inceleyin, ardından yorumları görün:</p>
+
+            <div class="space-y-4">
+              <!-- Senaryo 1 -->
+              <div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-blue-800">🏠 Senaryo 1: Emlak Şirketi</h4>
+                  <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Ev Fiyat Tahmini</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center mb-3">
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-blue-600">R²</div>
+                    <div class="font-bold text-blue-800">0.92</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-green-600">RMSE</div>
+                    <div class="font-bold text-green-800">25,000 TL</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-purple-600">MAE</div>
+                    <div class="font-bold text-purple-800">18,000 TL</div>
+                  </div>
+                </div>
+                <button onclick="toggleAnalysis('analysis1')"
+                  class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                  📊 Yorumu Göster/Gizle
+                </button>
+                <div id="analysis1" class="mt-3 p-3 bg-blue-100 rounded hidden">
+                  <p class="text-sm text-blue-800">
+                    <strong>✅ Mükemmel Performans!</strong> Model ev fiyatlarının <strong>%92'sini açıklıyor</strong>.
+                    Ortalama <strong>±25,000 TL hata</strong> ile gayrimenkul değerleme için <strong>profesyonel
+                      düzeyde</strong>.
+                    Bankalar ve emlakçılar bu modeli güvenle kullanabilir.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Senaryo 2 -->
+              <div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-green-800">🛒 Senaryo 2: Perakende Analizi</h4>
+                  <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Müşteri Harcaması</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center mb-3">
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-blue-600">R²</div>
+                    <div class="font-bold text-blue-800">0.65</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-green-600">RMSE</div>
+                    <div class="font-bold text-green-800">85 TL</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-purple-600">MAE</div>
+                    <div class="font-bold text-purple-800">62 TL</div>
+                  </div>
+                </div>
+                <button onclick="toggleAnalysis('analysis2')"
+                  class="text-sm text-green-600 hover:text-green-800 font-medium">
+                  📊 Yorumu Göster/Gizle
+                </button>
+                <div id="analysis2" class="mt-3 p-3 bg-green-100 rounded hidden">
+                  <p class="text-sm text-green-800">
+                    <strong>⚠️ Orta Düzey Performans</strong> Model müşteri harcamalarının <strong>%65'ini
+                      açıklıyor</strong>.
+                    <strong>Ortalama 62 TL hata</strong> ile segmentasyon ve kampanya planlama için
+                    <strong>kullanılabilir</strong>
+                    ancak bireysel müşteri tahminlerinde dikkatli olunmalı.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Senaryo 3 -->
+              <div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-purple-800">🏭 Senaryo 3: Üretim Sektörü</h4>
+                  <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">Verimlilik Tahmini</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center mb-3">
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-blue-600">R²</div>
+                    <div class="font-bold text-blue-800">0.45</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-green-600">RMSE</div>
+                    <div class="font-bold text-green-800">8 ünite</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-purple-600">MAE</div>
+                    <div class="font-bold text-purple-800">6 ünite</div>
+                  </div>
+                </div>
+                <button onclick="toggleAnalysis('analysis3')"
+                  class="text-sm text-purple-600 hover:text-purple-800 font-medium">
+                  📊 Yorumu Göster/Gizle
+                </button>
+                <div id="analysis3" class="mt-3 p-3 bg-purple-100 rounded hidden">
+                  <p class="text-sm text-purple-800">
+                    <strong>❌ Düşük Performans</strong> Model verimliliğin sadece <strong>%45'ini açıklıyor</strong>.
+                    <strong>Önemli faktörler eksik</strong> olabilir. <strong>Özellik mühendisliği</strong> ve
+                    <strong>veri kalitesi</strong>
+                    iyileştirilmeli. Karar destek için <strong>yetersiz</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Senaryo 4 -->
+              <div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="font-semibold text-red-800">🌡️ Senaryo 4: Sağlık Sektörü</h4>
+                  <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">Tedavi Süresi Tahmini</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center mb-3">
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-blue-600">R²</div>
+                    <div class="font-bold text-blue-800">0.78</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-green-600">RMSE</div>
+                    <div class="font-bold text-green-800">1.2 gün</div>
+                  </div>
+                  <div class="p-2 bg-white rounded">
+                    <div class="text-sm text-purple-600">MAE</div>
+                    <div class="font-bold text-purple-800">0.9 gün</div>
+                  </div>
+                </div>
+                <button onclick="toggleAnalysis('analysis4')"
+                  class="text-sm text-red-600 hover:text-red-800 font-medium">
+                  📊 Yorumu Göster/Gizle
+                </button>
+                <div id="analysis4" class="mt-3 p-3 bg-red-100 rounded hidden">
+                  <p class="text-sm text-red-800">
+                    <strong>✅ İyi Performans</strong> Model tedavi sürelerinin <strong>%78'ini açıklıyor</strong>.
+                    <strong>Ortalama 0.9 gün hata</strong> ile hastane kaynak planlaması için
+                    <strong>kullanışlı</strong>.
+                    Ancak kritik durumlarda <strong>doktor görüşü</strong> ile desteklenmeli.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button onclick="showAllAnalyses()"
+              class="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 text-sm">
+              Tüm Yorumları Göster
+            </button>
+            <button onclick="hideAllAnalyses()"
+              class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm">
+              Tümünü Gizle
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasyon -->
+      <div class="flex flex-col sm:flex-row justify-between gap-4 pt-8 border-t border-gray-200">
+        <a href="../modul-4/modul4.html"
+          class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center justify-center gap-2 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 4: Modelleme
+        </a>
+        <a href="modul5-1.html" class="px-6 py-3 btn-primary inline-flex items-center justify-center gap-2">
+          Başla: 5.1 Metrikler Laboratuvarı
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-6 text-sm">
+        <div>
+          <h4 class="font-semibold mb-2">Kılavuz</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../../index.html">Ana Sayfa</a></li>
+            <li><a class="hover:text-white" href="../../index.html#how">Nasıl Kullanılır?</a></li>
+            <li><a class="hover:text-white" href="../../index.html#faq">SSS</a></li>
+            <li><a class="hover:text-white" href="../../index.html#glossary">Mini Sözlük</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Modüller</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../modul-1/modul1.html">Modül 1 – Veriyi Anlama</a></li>
+            <li><a class="hover:text-white" href="../modul-2/modul2.html">Modül 2 – Temizleme</a></li>
+            <li><a class="hover:text-white" href="../modul-3/modul3.html">Modül 3 – Özellik Mühendisliği</a></li>
+            <li><a class="hover:text-white" href="../modul-4/modul4.html">Modül 4 – Modelleme</a></li>
+            <li><a class="hover:text-white" href="modul5.html">Modül 5 – Değerlendirme</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hızlı Erişim</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="modul5-1.html">Metrikler Laboratuvarı</a></li>
+            <li><a class="hover:text-white" href="modul5-2.html">Yorumlama & İş Kararı</a></li>
+            <li><a class="hover:text-white" href="../modul-4/modul4-1.html">OLS Temelleri</a></li>
+            <li><a class="hover:text-white" href="../modul-4/modul4-3.html">Ridge & Lasso</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hakkında</h4>
+          <p class="text-gray-300">© 2025 Regresyon Analizi Uzmanlık Kılavuzu. Tüm hakları saklıdır.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleAnalysis(analysisId) {
+      const analysis = document.getElementById(analysisId);
+      analysis.classList.toggle('hidden');
+    }
+
+    function showAllAnalyses() {
+      document.querySelectorAll('[id^="analysis"]').forEach(analysis => {
+        analysis.classList.remove('hidden');
+      });
+    }
+
+    function hideAllAnalyses() {
+      document.querySelectorAll('[id^="analysis"]').forEach(analysis => {
+        analysis.classList.add('hidden');
+      });
+    }
+    // Metrikler Demo için JavaScript
+    const demoCanvas = document.getElementById('metricsDemo');
+    const demoCtx = demoCanvas.getContext('2d');
+
+    let yTrue = [100, 200, 300, 400, 500];
+    let yPred = [110, 190, 320, 380, 520];
+    let performance = 0.7;
+
+    function calculateMetrics() {
+      // Basit metrik hesaplamaları
+      const r2 = performance;
+      const rmse = 50 * (1 - performance);
+      const mae = 40 * (1 - performance);
+
+      document.getElementById('r2Value').textContent = `R²: ${r2.toFixed(2)}`;
+      document.getElementById('rmseValue').textContent = `RMSE: ${rmse.toFixed(0)}`;
+      document.getElementById('maeValue').textContent = `MAE: ${mae.toFixed(0)}`;
+
+      return { r2, rmse, mae };
+    }
+
+    function drawMetricsDemo() {
+      demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+      // Arka plan
+      demoCtx.fillStyle = '#f8fafc';
+      demoCtx.fillRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+      const metrics = calculateMetrics();
+
+      // Mükemmel çizgi (45 derece)
+      demoCtx.strokeStyle = '#10b981';
+      demoCtx.lineWidth = 2;
+      demoCtx.setLineDash([5, 5]);
+      demoCtx.beginPath();
+      demoCtx.moveTo(50, 50);
+      demoCtx.lineTo(demoCanvas.width - 50, demoCanvas.height - 50);
+      demoCtx.stroke();
+      demoCtx.setLineDash([]);
+
+      // Gerçek vs Tahmin noktaları
+      const maxVal = Math.max(...yTrue, ...yPred);
+      const scale = (demoCanvas.height - 100) / maxVal;
+
+      yTrue.forEach((trueVal, index) => {
+        const predVal = yPred[index];
+        const x = 50 + (index * (demoCanvas.width - 100) / (yTrue.length - 1));
+        const yTruePos = demoCanvas.height - 50 - (trueVal * scale);
+        const yPredPos = demoCanvas.height - 50 - (predVal * scale);
+
+        // Gerçek değer (mavi)
+        demoCtx.fillStyle = '#3b82f6';
+        demoCtx.beginPath();
+        demoCtx.arc(x, yTruePos, 6, 0, 2 * Math.PI);
+        demoCtx.fill();
+
+        // Tahmin değeri (kırmızı)
+        demoCtx.fillStyle = '#ef4444';
+        demoCtx.beginPath();
+        demoCtx.arc(x, yPredPos, 6, 0, 2 * Math.PI);
+        demoCtx.fill();
+
+        // Bağlantı çizgisi
+        demoCtx.strokeStyle = '#6b7280';
+        demoCtx.lineWidth = 1;
+        demoCtx.beginPath();
+        demoCtx.moveTo(x, yTruePos);
+        demoCtx.lineTo(x, yPredPos);
+        demoCtx.stroke();
+      });
+
+      // Başlık
+      demoCtx.fillStyle = '#1f2937';
+      demoCtx.font = '16px Arial';
+      demoCtx.textAlign = 'center';
+      demoCtx.fillText('Gerçek vs Tahmin Değerleri', demoCanvas.width / 2, 30);
+
+      // Açıklama
+      demoCtx.fillStyle = '#3b82f6';
+      demoCtx.fillRect(demoCanvas.width - 120, 60, 10, 10);
+      demoCtx.fillStyle = '#1f2937';
+      demoCtx.font = '12px Arial';
+      demoCtx.textAlign = 'left';
+      demoCtx.fillText('Gerçek', demoCanvas.width - 105, 68);
+
+      demoCtx.fillStyle = '#ef4444';
+      demoCtx.fillRect(demoCanvas.width - 120, 80, 10, 10);
+      demoCtx.fillStyle = '#1f2937';
+      demoCtx.fillText('Tahmin', demoCanvas.width - 105, 88);
+    }
+
+    function improveModel() {
+      performance = Math.min(0.95, performance + 0.1);
+      yPred = yTrue.map((val, i) => {
+        const error = (1 - performance) * 50;
+        return val + (Math.random() - 0.5) * 2 * error;
+      });
+      drawMetricsDemo();
+    }
+
+    function addNoise() {
+      performance = Math.max(0.3, performance - 0.15);
+      yPred = yTrue.map((val, i) => {
+        const error = (1 - performance) * 100;
+        return val + (Math.random() - 0.5) * 2 * error;
+      });
+      drawMetricsDemo();
+    }
+
+    function resetDemo() {
+      performance = 0.7;
+      yPred = [110, 190, 320, 380, 520];
+      drawMetricsDemo();
+    }
+
+    // İlk çizimi yap
+    drawMetricsDemo();
+  </script>
+</body>
+
+</html>

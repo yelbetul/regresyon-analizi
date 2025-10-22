@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modül 2: Veri Temizleme</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .module-card {
+      transition: all 0.3s ease;
+      border-top: 4px solid;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .code {
+      background: #0b1021;
+      color: #e5e7eb;
+      border-radius: .5rem;
+      padding: 1rem;
+      overflow: auto
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-gray-700 hover:text-black flex items-center gap-2" href="../modul-1/modul1.html">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 1: Veriyi Anlama
+        </a>
+      </h1>
+      <nav class="hidden md:flex items-center gap-4">
+        <div class="flex items-center gap-2 bg-red-100 px-3 py-1 rounded-full">
+          <div class="w-2 h-2 bg-red-600 rounded-full"></div>
+          <span class="text-sm font-semibold text-red-800">Adım 2/5</span>
+        </div>
+        <span class="text-lg font-bold text-gray-800">Veri Temizleme</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-red-600 space-y-8">
+      <!-- Hero Section -->
+      <div class="text-center space-y-6">
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-red-100 to-orange-100 px-4 py-2 rounded-full">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M4 2a2 2 0 00-2 2v11a3 3 0 106 0V4a2 2 0 00-2-2H4zm1 14a1 1 0 100-2 1 1 0 000 2zm5-1.757l4.9-4.9a2 2 0 000-2.828L13.485 5.1a2 2 0 00-2.828 0L10 5.757v8.486zM16 18H9.071l6-6H16a2 2 0 012 2v2a2 2 0 01-2 2z"
+              clip-rule="evenodd" />
+          </svg>
+          <span class="text-sm font-semibold text-red-700">Veri Kalitesi</span>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-extrabold title-grad">Modül 2: Veri Temizleme</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          Makine öğreniminin <strong>en kritik kalite kontrol aşaması</strong>! Bu modülde, eksik değerleri akıllıca
+          dolduracak,
+          aykırı değerleri tespit edecek ve veri sızıntısı olmadan temiz bir veri seti oluşturacaksınız.
+        </p>
+      </div>
+
+      <!-- İlerleme Göstergesi -->
+      <div class="p-6 bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl border border-red-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">🎯 Modül Hedefleri</h3>
+          <div class="flex items-center gap-2">
+            <div class="w-32 bg-white rounded-full h-2">
+              <div class="bg-red-600 h-2 rounded-full" style="width: 0%"></div>
+            </div>
+            <span class="text-sm text-gray-600">0/2 tamamlandı</span>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-red-600 font-bold">Eksik Değerler</div>
+            <div class="text-gray-500">NaN Yönetimi</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-pink-600 font-bold">Aykırı Değerler</div>
+            <div class="text-gray-500">Outlier Tespiti</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hızlı Başlangıç Demo -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">⚡ Hızlı Gösteri: Temizleme Öncesi/Sonrası</h3>
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <div class="bg-white border rounded-lg p-4">
+              <canvas id="cleaningDemo" width="500" height="300"
+                class="w-full rounded-lg border border-gray-200"></canvas>
+            </div>
+            <div class="mt-4 flex gap-2 justify-center">
+              <button onclick="addOutlier()"
+                class="px-4 py-2 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200">
+                + Aykırı Değer Ekle
+              </button>
+              <button onclick="addMissing()"
+                class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm hover:bg-blue-200">
+                + Eksik Değer Ekle
+              </button>
+              <button onclick="cleanData()"
+                class="px-4 py-2 bg-green-100 text-green-700 rounded-lg text-sm hover:bg-green-200">
+                Temizle
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 bg-red-50 rounded-lg">
+              <h4 class="font-bold text-red-800 mb-2">🎯 Problem: Eksik Değerler</h4>
+              <p class="text-sm text-red-700">
+                <strong>NaN'lar</strong> model eğitimini engeller. Medyan doldurma, ortalamaya göre aykırı değerlere
+                karşı daha güvenilirdir.
+              </p>
+            </div>
+            <div class="p-4 bg-orange-50 rounded-lg">
+              <h4 class="font-bold text-orange-800 mb-2">📈 Problem: Aykırı Değerler</h4>
+              <p class="text-sm text-orange-700">
+                <strong>Uç noktalar</strong> modeli yanıltır. IQR yöntemi ile tespit ve log dönüşümü ile etkisini
+                azaltabilirsiniz.
+              </p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-bold text-green-800 mb-2">💡 Kritik Kural</h4>
+              <ul class="text-sm text-green-700 list-disc list-inside space-y-1">
+                <li>Temizleme işlemlerini sadece eğitim verisine uygula</li>
+                <li>Test verisinde sadece transform uygula</li>
+                <li>Veri sızıntısı modeli geçersiz kılar!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modül Kartları -->
+      <div class="space-y-6">
+        <h3 class="text-2xl font-bold text-gray-800 text-center">📚 Modül İçeriği</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- 2.1 Eksik Değerler -->
+          <a href="modul2-1.html" class="module-card p-6 bg-white border-t-red-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-red-100 text-red-800 px-2 py-1 rounded">Kritik</span>
+            </div>
+            <h3 class="text-xl font-bold text-red-700 mb-2">2.1. Eksik Değer Yönetimi</h3>
+            <p class="text-sm text-gray-600 mb-4">Medyan, mod ve sabit değer ile akıllı doldurma stratejileri</p>
+            <div class="flex items-center justify-between">
+              <span class="text-red-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-red-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-red-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-red-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+
+          <!-- 2.2 Aykırı Değerler -->
+          <a href="modul2-2.html" class="module-card p-6 bg-white border-t-pink-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center group-hover:bg-pink-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-pink-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-pink-100 text-pink-800 px-2 py-1 rounded">İleri</span>
+            </div>
+            <h3 class="text-xl font-bold text-pink-700 mb-2">2.2. Aykırı Değer Yönetimi</h3>
+            <p class="text-sm text-gray-600 mb-4">IQR tespiti, log dönüşümü ve Winsorizing teknikleri</p>
+            <div class="flex items-center justify-between">
+              <span class="text-pink-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-pink-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-pink-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-pink-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Pratik Örnekler -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Temizleme Senaryoları -->
+        <div class="p-6 card border border-gray-200">
+          <h3 class="text-xl font-bold text-gray-800 mb-4">🔄 Temizleme Senaryoları</h3>
+          <div class="space-y-4">
+            <div class="p-4 bg-blue-50 rounded-lg">
+              <h4 class="font-semibold text-blue-800 mb-2">Sayısal Veri - Eksik Değer</h4>
+              <p class="text-sm text-blue-700">Yaş sütununda NaN → <strong>Medyan</strong> ile doldur</p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-semibold text-green-800 mb-2">Kategorik Veri - Eksik Değer</h4>
+              <p class="text-sm text-green-700">Şehir sütununda NaN → <strong>En sık değer</strong> ile doldur</p>
+            </div>
+            <div class="p-4 bg-red-50 rounded-lg">
+              <h4 class="font-semibold text-red-800 mb-2">Aykırı Değer - Gelir</h4>
+              <p class="text-sm text-red-700">Gelir > 1.000.000 → <strong>Log dönüşümü</strong> uygula</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hızlı Başlangıç Kodu -->
+        <div class="p-6 card border border-gray-200">
+          <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 Temizleme Kodu</h3>
+          <pre class="code text-xs"><code>from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import FunctionTransformer
+import numpy as np
+
+# Eksik değer doldurma
+numeric_imputer = SimpleImputer(strategy='median')
+categorical_imputer = SimpleImputer(strategy='most_frequent')
+
+# Aykırı değer düzeltme (log dönüşümü)
+log_transformer = FunctionTransformer(
+    lambda x: np.log1p(np.clip(x, 0, None))
+)
+
+# Sadece eğitim verisine uygula!
+X_train_clean = numeric_imputer.fit_transform(X_train)
+X_test_clean = numeric_imputer.transform(X_test)</code></pre>
+          <button class="mt-4 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black text-sm w-full">
+            Kodu Kopyala
+          </button>
+        </div>
+      </div>
+
+      <!-- Mini Görev -->
+      <div class="p-6 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl border border-amber-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-4">🎯 Mini Görev</h3>
+        <div class="space-y-4">
+          <div class="p-4 bg-white rounded-lg">
+            <h4 class="font-semibold text-gray-700 mb-2">Görev: Temizleme Stratejisi</h4>
+            <p class="text-sm text-gray-600 mb-2">Aşağıdaki senaryolar için en uygun temizleme yöntemini seçin:</p>
+            <div class="space-y-2 text-sm">
+              <label class="flex items-center gap-2">
+                <input type="radio" name="scenario1" class="text-red-600">
+                <span>Ev fiyatı verisinde 1 adet 50.000.000 TL değeri var → <strong>Log dönüşümü</strong></span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="radio" name="scenario2" class="text-blue-600">
+                <span>Yaş sütununda %5 eksik değer var → <strong>Medyan ile doldur</strong></span>
+              </label>
+            </div>
+          </div>
+          <button class="px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm">
+            Cevaplarımı Kontrol Et
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasyon -->
+      <div class="flex flex-col sm:flex-row justify-between gap-4 pt-8 border-t border-gray-200">
+        <a href="../modul-1/modul1.html"
+          class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center justify-center gap-2 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 1: Veriyi Anlama
+        </a>
+        <a href="modul2-1.html" class="px-6 py-3 btn-primary inline-flex items-center justify-center gap-2">
+          Başla: 2.1 Eksik Değerler
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-6 text-sm">
+        <div>
+          <h4 class="font-semibold mb-2">Kılavuz</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../../index.html">Ana Sayfa</a></li>
+            <li><a class="hover:text-white" href="../../index.html#how">Nasıl Kullanılır?</a></li>
+            <li><a class="hover:text-white" href="../../index.html#faq">SSS</a></li>
+            <li><a class="hover:text-white" href="../../index.html#glossary">Mini Sözlük</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Modüller</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../modul-1/modul1.html">Modül 1 – Veriyi Anlama</a></li>
+            <li><a class="hover:text-white" href="modul2.html">Modül 2 – Temizleme</a></li>
+            <li><a class="hover:text-white" href="../modul-3/modul3.html">Modül 3 – Ön İşleme</a></li>
+            <li><a class="hover:text-white" href="../modul-4/modul4.html">Modül 4 – Modelleme</a></li>
+            <li><a class="hover:text-white" href="../modul-5/modul5.html">Modül 5 – Değerlendirme</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hızlı Erişim</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="modul2-1.html">Eksik Değer Yönetimi</a></li>
+            <li><a class="hover:text-white" href="modul2-2.html">Aykırı Değer Tespiti</a></li>
+            <li><a class="hover:text-white" href="../modul-3/modul3-1.html">One-Hot Encoding</a></li>
+            <li><a class="hover:text-white" href="../modul-3/modul3-2.html">Standardizasyon</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hakkında</h4>
+          <p class="text-gray-300">© 2025 Regresyon Analizi Uzmanlık Kılavuzu. Tüm hakları saklıdır.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Temizleme Demo için JavaScript
+    const demoCanvas = document.getElementById('cleaningDemo');
+    const demoCtx = demoCanvas.getContext('2d');
+
+    let dataPoints = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95];
+    let hasOutlier = false;
+    let hasMissing = false;
+
+    function drawCleaningDemo() {
+      demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+      // Arka plan
+      demoCtx.fillStyle = '#f8fafc';
+      demoCtx.fillRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+      // Noktaları çiz
+      const pointWidth = demoCanvas.width / (dataPoints.length + 1);
+
+      dataPoints.forEach((value, index) => {
+        const x = (index + 1) * pointWidth;
+        const y = demoCanvas.height - (value / 100 * demoCanvas.height);
+
+        if (value === null) {
+          // Eksik değer
+          demoCtx.fillStyle = '#ef4444';
+          demoCtx.beginPath();
+          demoCtx.arc(x, demoCanvas.height / 2, 8, 0, 2 * Math.PI);
+          demoCtx.fill();
+          demoCtx.fillStyle = '#000';
+          demoCtx.font = '12px Arial';
+          demoCtx.fillText('NaN', x - 10, demoCanvas.height / 2 - 15);
+        } else if (value > 90) {
+          // Aykırı değer
+          demoCtx.fillStyle = '#f59e0b';
+          demoCtx.beginPath();
+          demoCtx.arc(x, y, 10, 0, 2 * Math.PI);
+          demoCtx.fill();
+        } else {
+          // Normal değer
+          demoCtx.fillStyle = '#3b82f6';
+          demoCtx.beginPath();
+          demoCtx.arc(x, y, 6, 0, 2 * Math.PI);
+          demoCtx.fill();
+        }
+      });
+    }
+
+    function addOutlier() {
+      if (!hasOutlier) {
+        dataPoints.push(150); // Aykırı değer
+        hasOutlier = true;
+        drawCleaningDemo();
+      }
+    }
+
+    function addMissing() {
+      if (!hasMissing) {
+        dataPoints[2] = null; // Eksik değer
+        hasMissing = true;
+        drawCleaningDemo();
+      }
+    }
+
+    function cleanData() {
+      // Eksik değerleri medyan ile doldur
+      const validValues = dataPoints.filter(v => v !== null);
+      const median = validValues.sort((a, b) => a - b)[Math.floor(validValues.length / 2)];
+      dataPoints = dataPoints.map(v => v === null ? median : v);
+
+      // Aykırı değerleri kırp
+      dataPoints = dataPoints.map(v => v > 100 ? 100 : v);
+
+      hasOutlier = false;
+      hasMissing = false;
+      drawCleaningDemo();
+      alert('Veri temizlendi! Eksik değerler medyan ile dolduruldu, aykırı değerler kırpıldı.');
+    }
+
+    // İlk çizimi yap
+    drawCleaningDemo();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alt Modül 2.2: Aykırı Değer Yönetimi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+            overflow-x: hidden;
+        }
+
+        /* BOX PLOT */
+        .box-plot-component {
+            position: relative;
+            height: 100px;
+            width: 95%;
+            margin: 30px auto 0;
+        }
+
+        .box {
+            position: absolute;
+            height: 30px;
+            top: 35px;
+            background-color: #6d28d9;
+            border: 2px solid #5b21b6;
+        }
+
+        .whisker {
+            position: absolute;
+            height: 2px;
+            top: 49px;
+            background-color: #5b21b6;
+        }
+
+        .median {
+            position: absolute;
+            width: 3px;
+            height: 40px;
+            top: 30px;
+            background-color: #fcd34d;
+        }
+
+        .outlier {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            top: 45px;
+            transform: translateY(-50%);
+        }
+
+        /* FORMÜL KUTUSU (Geliştirilmiş Anlaşılırlık) */
+        .formula-box {
+            background-color: #f3f4f6;
+            border-left: 5px solid #10b981;
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+        /* CAPPING (KIRPMA) DİYAGRAMI YENİ STİL */
+        .capping-diagram-visual {
+            position: relative;
+            height: 150px;
+            padding-top: 20px;
+            overflow: hidden;
+        }
+
+        .capping-limit {
+            position: absolute;
+            left: 70%;
+            height: 100%;
+            width: 3px;
+            background-color: #f59e0b;
+            z-index: 5;
+            transition: all 0.5s;
+        }
+
+        .data-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            position: absolute;
+            z-index: 10;
+            transition: all 1s ease-in-out;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <!-- Header ve Navigasyon -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-extrabold text-pink-700">
+                <a href="modul2.html">← Modül 2 Ana Sayfa</a>
+            </h1>
+            <span class="text-lg font-bold text-gray-800">2.2. Aykırı Değer Yönetimi (Outliers)</span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <section class="p-8 bg-white rounded-xl shadow-2xl border-l-8 border-pink-600 space-y-10">
+            <h2 class="text-4xl font-extrabold text-pink-600 mb-6">2.2. Detay: Aykırı Değerleri Tespiti ve Etkisini
+                Azaltma
+            </h2>
+            <p class="text-xl text-gray-700 font-medium">Aykırı değerler, Regresyon Analizi'nin doğrusal yapısını
+                bozarak tüm tahminleri hatalı hale getirir. Bu yüzden tespit edilmeleri ve etkilerinin nötralize
+                edilmesi hayati önem taşır.</p>
+
+            <!-- TESPİT YÖNTEMİ: İNTERAKTİF KUTU GRAFİĞİ -->
+            <div class="bg-pink-50 p-6 rounded-xl shadow-xl border border-pink-200">
+                <h3 class="text-2xl font-bold text-pink-800 mb-4">Tespit: Kutu Grafiği (Box Plot) İle Anormallikleri
+                    Görmek</h3>
+                <p class="text-gray-700 mb-6">Kutu Grafiği, verinin dağılımını 5 ana sayı (minimum, Q1, medyan, Q3,
+                    maksimum) ile özetler. Aykırı değerler, bu sınırların dışında kalan noktalardır.</p>
+
+                <!-- KUTU GRAFİĞİ GÖRSELİ -->
+                <div class="box-plot-component">
+                    <!-- Sol Bıyık (Min - Q1) -->
+                    <div class="whisker" style="left: 5%; width: 10%;"></div>
+                    <div class="whisker" style="left: 5%; width: 2px; height: 15px; top: 42px;"></div>
+
+                    <!-- Kutu (IQR: Q1 - Q3) Q1=15, Q3=55 -->
+                    <div class="box" style="left: 15%; width: 40%;"></div>
+
+                    <!-- Sağ Bıyık (Q3 - Max) Q3=55, MAX=65 -->
+                    <div class="whisker" style="left: 55%; width: 10%;"></div>
+                    <div class="whisker" style="left: 65%; width: 2px; height: 15px; top: 42px;"></div>
+
+                    <!-- Medyan (Q2) -->
+                    <div class="median" style="left: 35%;"></div>
+
+                    <!-- Aykırı Değer (Outlier) -->
+                    <div class="outlier" style="left: 85%;"></div>
+
+                    <div class="absolute text-xs font-semibold" style="left: 5%; top: 75px; color: #5b21b6;">MIN</div>
+                    <div class="absolute text-xs font-semibold" style="left: 15%; top: 75px; color: #5b21b6;">Q1</div>
+                    <div class="absolute text-xs font-semibold" style="left: 35%; top: 75px; color: #fcd34d;">MEDYAN
+                    </div>
+                    <div class="absolute text-xs font-semibold" style="left: 55%; top: 75px; color: #5b21b6;">Q3</div>
+                    <div class="absolute text-xs font-semibold" style="left: 65%; top: 75px; color: #5b21b6;">MAX</div>
+                    <div class="absolute text-xs font-extrabold text-red-600" style="left: 85%; top: 75px;">OUTLIER
+                    </div>
+                </div>
+
+                <div class="mt-16 p-4 bg-white rounded-lg shadow-inner">
+                    <p class="font-bold text-gray-700">Aykırı Değer Tanımı (IQR Kuralı):</p>
+                    <p class="text-sm text-gray-600 mt-2">Kutu Grafiği'ndeki aykırı noktalar, genellikle
+                        <strong>Çeyrekler Arası Aralık (IQR)</strong> adı verilen bir kurala göre belirlenir. Bu kural,
+                        dağılımın merkezi yapısının ne kadar dışına çıkıldığını matematiksel olarak ölçer.
+                    </p>
+
+                    <!-- FORMÜL GÖRÜNÜMÜ İYİLEŞTİRİLDİ (Sadece metin olarak) -->
+                    <div class="formula-box font-mono mt-4">
+                        <p class="text-center text-3xl font-extrabold text-gray-900">
+                            IQR = Q₃ - Q₁
+                        </p>
+                    </div>
+
+                    <!-- FORMÜL GÖRÜNÜMÜ İYİLEŞTİRİLDİ (Sadece metin olarak) -->
+                    <div class="formula-box font-mono mt-4">
+                        <p class="text-sm text-gray-700 font-bold mb-2">Aykırı Kabul Sınırları:</p>
+                        <p class="text-center text-lg font-bold text-gray-900 space-x-4">
+                            <span>Değer > Q₃ + 1.5 × IQR</span>
+                            <span class="text-red-500">VEYA</span>
+                            <span>Değer < Q₁ - 1.5 × IQR</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- İNTERAKTİF ÇÖZÜM: LOGARİTMİK DÖNÜŞÜM -->
+            <div class="bg-white p-6 rounded-xl shadow-xl border-l-4 border-purple-500">
+                <h3 class="text-2xl font-bold text-purple-800 mb-4">Çözüm 1: Logaritmik Dönüşümün Etkisi (İnteraktif)
+                </h3>
+                <p class="mb-4 text-gray-700">Logaritma, milyonluk değerler arasındaki uçurumları matematiksel olarak
+                    nasıl sıkıştırır? Kaydırma çubuğunu hareket ettirerek, normal fark ile logaritmik fark arasındaki
+                    dramatik küçülmeyi gözlemleyin. Bu dönüşüm, modelinizin hatalarını daha adil dağıtmasını sağlar.</p>
+
+                <div class="flex items-center space-x-4 mb-6">
+                    <label for="outlierPrice" class="font-bold text-gray-800 whitespace-nowrap">Aykırı Fiyat (x 1000
+                        TL):</label>
+                    <input type="range" id="outlierPrice" min="1000" max="5000" value="5000" step="50"
+                        class="w-full accent-purple-500 cursor-pointer">
+                    <span id="priceDisplay" class="font-extrabold text-purple-600 w-24 text-right">10.000.000 TL</span>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4 bg-purple-50 p-4 rounded-lg text-center">
+                    <div class="p-3 border-r border-purple-200">
+                        <h4 class="font-bold text-lg text-red-700">Dönüşüm Öncesi (Gerçek Fark)</h4>
+                        <p class="text-sm">Standart Ev Fiyatı (Sabit): 100.000 TL</p>
+                        <p class="text-sm mt-1">Aykırı Fiyat (Dinamik): <span id="realPrice"
+                                class="font-extrabold">10.000.000 TL</span></p>
+                        <p class="text-lg font-semibold mt-2 text-red-800">FARK: <span id="realDifference"
+                                class="font-extrabold">9.900.000</span> TL</p>
+                    </div>
+                    <div class="p-3">
+                        <h4 class="font-bold text-lg text-green-700">Dönüşüm Sonrası (Logaritma Log10)</h4>
+                        <p class="text-sm">Log(100.000): 5</p>
+                        <p class="text-sm mt-1">Log(Aykırı Fiyat): <span id="logPrice"
+                                class="font-extrabold">7.00</span></p>
+                        <p class="text-lg font-semibold mt-2 text-blue-800">YENİ FARK: Sadece <span id="logDifference"
+                                class="font-extrabold">2.00</span> birim</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ÇÖZÜM 2: KIRPMA (CAPPING) - YENİ GÖRSEL VE YAPI -->
+            <div class="mt-8 p-6 bg-yellow-50 rounded-xl shadow-xl border-l-4 border-yellow-600">
+                <h3 class="text-2xl font-bold text-yellow-800 mb-3">Çözüm 2: Kırpma (Capping / Winsorizing) - Veri
+                    Kaybını Önleyen Sınırlandırma</h3>
+                <p class="text-gray-700 mb-4">Bu yöntem, aykırı gözlemleri silmekten veya değerlerini tamamen
+                    değiştirmekten kaçınır. Bunun yerine, aşırı uç değerleri, dağılımın kabul edilebilir üst sınırına
+                    (tavanına) eşitler. Bu işleme <strong>Winsorizing</strong> de denir.</p>
+
+                <!-- YENİ ŞEMA: VERİ DAĞILIMI GÖSTEREN GÖRSEL -->
+                <div class="bg-yellow-100 p-6 rounded-lg mt-4 shadow-inner">
+                    <h4 class="font-bold text-orange-700 text-lg mb-4">Kırpma İşleminin Görsel Şeması: Gerçek Dağılımın
+                        Sınırlandırılması</h4>
+                    <div class="capping-diagram-visual relative h-32">
+
+                        <!-- Veri Ekseninin Çizimi -->
+                        <div class="absolute left-0 right-0 top-1/2 h-0.5 bg-gray-400"></div>
+
+                        <!-- Sınır Çizgisi (%99'luk Dilim) -->
+                        <div class="capping-limit" style="left: 70%;"></div>
+                        <div class="absolute text-xs font-extrabold text-white bg-yellow-600 p-1 rounded-sm -rotate-6"
+                            style="left: 68%; top: 5px; z-index: 15;">%99 Sınırı (900K TL)</div>
+
+                        <!-- Normal Veri Noktaları (Yeşil) -->
+                        <div class="data-dot bg-green-500" style="left: 10%; top: 40%; transform: translateY(-50%);"
+                            title="Normal Veri (250K)"></div>
+                        <div class="data-dot bg-green-500" style="left: 45%; top: 70%; transform: translateY(-50%);"
+                            title="Normal Veri (500K)"></div>
+                        <div class="data-dot bg-green-500" style="left: 60%; top: 30%; transform: translateY(-50%);"
+                            title="Normal Veri (800K)"></div>
+                        <div class="data-dot bg-green-500" style="left: 30%; top: 55%; transform: translateY(-50%);"
+                            title="Normal Veri (350K)"></div>
+
+                        <!-- Aykırı Değerler (Kırmızı) - Butonun üzerine gelmemesi için yerleri ayarlandı -->
+                        <div id="outlier1" class="data-dot bg-red-600"
+                            style="left: 78%; top: 20%; transform: translateY(-50%);" title="Aykırı Değer (1.2M)"></div>
+                        <div id="outlier2" class="data-dot bg-red-600"
+                            style="left: 90%; top: 60%; transform: translateY(-50%);" title="Aykırı Değer (5M)"></div>
+
+                        <!-- Etkileşim Butonu -->
+                        <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 mt-4">
+                            <button id="applyCapping"
+                                class="px-6 py-2 bg-yellow-600 text-white font-semibold rounded-lg shadow-md hover:bg-yellow-700 transition duration-300">
+                                Kırpma İşlemini Uygula
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid md:grid-cols-2 gap-4">
+                    <div class="bg-yellow-100 p-4 rounded-lg">
+                        <h4 class="font-bold text-orange-700 text-lg">Winsorizing Avantajları</h4>
+                        <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1 mt-2">
+                            <li><strong>Bilgi Korunumu:</strong> Gözlemleri tamamen silmediği için bilgi kaybı en aza
+                                iner.</li>
+                            <li><strong>Modelin Stabilizasyonu:</strong> Aşırı uç değerlerin regresyon çizgisini kendi
+                                yönüne çekmesi engellenir.</li>
+                            <li><strong>Kolay Yorumlama:</strong> Logaritmaya göre daha az transformatif olduğu için
+                                modelin sonuçları daha sezgisel yorumlanır.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-yellow-100 p-4 rounded-lg">
+                        <h4 class="font-bold text-orange-700 text-lg">Uygulama Adımları (Maksimum Sınır)</h4>
+                        <ul class="list-disc pl-5 text-sm text-gray-700 space-y-1 mt-2">
+                            <li>1. Sınırı Belirle: P<sub class="font-bold">99</sub> gibi istatistiksel bir tavan
+                                belirlenir. Örn: <strong>900.000 TL</strong>.</li>
+                            <li>2. Uç Değerleri Tespit Et: Sınırın üzerindeki tüm noktalar belirlenir. (Örn: 1.200.000
+                                TL ve 5.000.000 TL).</li>
+                            <li>3. Değerleri Eşitle: Tespit edilen tüm uç değerler, belirlenen sınıra eşitlenir (İkisi
+                                de <strong>900.000 TL</strong> olur).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between">
+                <a href="modul2-1.html"
+                    class="px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 transition duration-300">←
+                    Geri: Eksik Değerler</a>
+                <a href="../modul-3/modul3.html"
+                    class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-lg hover:bg-blue-700 transition duration-300">İleri:
+                    Modül 3 (Veri Ön İşleme) →</a>
+            </div>
+
+        </section>
+
+        <section class="p-6 bg-white rounded-xl shadow card border-l-4 border-orange-500 space-y-4">
+            <h2 class="text-2xl font-extrabold text-orange-700">Aykırı Değer & Log-Dönüşüm Laboratuvarı</h2>
+            <p class="text-sm text-gray-700">Fiyat gibi çarpık dağılımlarda log(d) dönüşümü aralığı sıkıştırır ve
+                modelin aykırılardan etkilenmesini azaltır. IQR yöntemiyle aykırı eşiği hesapla.</p>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-xs">Sayılar (virgülle):</label>
+                    <textarea id="olVals"
+                        class="w-full h-40 p-3 border rounded text-xs">2100000, 1650000, 2850000, 980000, 3600000, 7200000</textarea>
+                    <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
+                        <label class="inline-flex items-center gap-2"><input id="useLog" type="checkbox"> log dönüşümü
+                            uygula</label>
+                        <button id="olRun"
+                            class="px-3 py-2 bg-orange-600 text-white rounded hover:bg-orange-700">Hesapla</button>
+                    </div>
+                    <div class="mt-2 text-sm">Q1: <span id="q1">–</span> · Q3: <span id="q3">–</span> · IQR: <span
+                            id="iqr">–</span></div>
+                    <div class="text-sm">Aykırı Eşik: <span id="thr">–</span></div>
+                </div>
+                <div>
+                    <canvas id="box" width="640" height="220" class="w-full rounded shadow"></canvas>
+                    <div class="text-xs text-gray-500 mt-1">Basitleştirilmiş kutu grafiği: orta çizgi medyan, kutu
+                        Q1–Q3, kollar eşiklere kadar; noktalar aykırılar.</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // LOGARİTMA DEMO
+        const priceSlider = document.getElementById('outlierPrice');
+        const priceDisplay = document.getElementById('priceDisplay');
+        const realPriceSpan = document.getElementById('realPrice');
+        const realDifferenceSpan = document.getElementById('realDifference');
+        const logPriceSpan = document.getElementById('logPrice');
+        const logDifferenceSpan = document.getElementById('logDifference');
+
+        const standardPrice = 500000; // 500K TL
+        const logStandardPrice = Math.log10(standardPrice);
+
+        function updateLogarithmDemo(priceMultiplier) {
+            const currentPrice = priceMultiplier * 1000;
+            const logCurrentPrice = Math.log10(currentPrice);
+            const realDiff = currentPrice - standardPrice;
+            const formattedCurrentPrice = currentPrice.toLocaleString('tr-TR');
+            const formattedRealDiff = realDiff.toLocaleString('tr-TR');
+            const logDiff = logCurrentPrice - logStandardPrice;
+
+            priceDisplay.textContent = `${formattedCurrentPrice} TL`;
+            realPriceSpan.textContent = `${formattedCurrentPrice} TL`;
+            realDifferenceSpan.textContent = formattedRealDiff;
+            logPriceSpan.textContent = logCurrentPrice.toFixed(2);
+            logDifferenceSpan.textContent = logDiff.toFixed(2);
+        }
+
+        priceSlider.addEventListener('input', (event) => {
+            updateLogarithmDemo(parseInt(event.target.value));
+        });
+
+        // CAPPING DEMO
+        const applyCappingBtn = document.getElementById('applyCapping');
+        const outlier1 = document.getElementById('outlier1');
+        const outlier2 = document.getElementById('outlier2');
+        const limitPos = 70;
+
+        // Başlangıç (Kırmızı, Kırıpmadan Önceki) Pozisyonlar
+        const initialPos1 = 78;
+        const initialPos2 = 90;
+
+        let isCapped = false;
+
+        applyCappingBtn.addEventListener('click', () => {
+            if (!isCapped) {
+                // KIRPMA İŞLEMİNİ UYGULA
+                // Outlier'ları sınır çizgisine (70%) hareket ettir
+                outlier1.style.left = `${limitPos}%`;
+                outlier1.style.backgroundColor = '#f59e0b'; // Sarı
+                outlier1.style.top = '50%';
+                outlier1.style.transform = 'translateY(-50%)';
+
+                outlier2.style.left = `${limitPos}%`;
+                outlier2.style.backgroundColor = '#f59e0b'; // Sarı
+                outlier2.style.top = '50%';
+                outlier2.style.transform = 'translateY(-50%)';
+
+                applyCappingBtn.textContent = 'Eski Haline Döndür';
+                applyCappingBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
+                applyCappingBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                isCapped = true;
+
+            } else {
+                // ESKİ HALİNE DÖNDÜR
+                // Outlier'ları başlangıç pozisyonuna döndür
+                outlier1.style.left = `${initialPos1}%`;
+                outlier1.style.backgroundColor = '#ef4444'; // Kırmızı
+                outlier1.style.top = '20%';
+                outlier1.style.transform = 'translateY(-50%)';
+
+                outlier2.style.left = `${initialPos2}%`;
+                outlier2.style.backgroundColor = '#ef4444'; // Kırmızı
+                outlier2.style.top = '60%';
+                outlier2.style.transform = 'translateY(-50%)';
+
+                applyCappingBtn.textContent = 'Kırpma İşlemini Uygula';
+                applyCappingBtn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                applyCappingBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+                isCapped = false;
+            }
+        });
+
+        // Sayfa yüklendiğinde varsayılan değeri ayarla
+        window.onload = () => {
+            updateLogarithmDemo(parseInt(priceSlider.value));
+        };
+
+    </script>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-6 mt-10">
+        <p class="text-sm">© 2025 Regresyon Analizi Kılavuzu. Alt Modül 2.2.</p>
+    </footer>
+
+    <script>
+        (function () {
+            function parseNums(t) { return (t || '').split(/[,;\s]+/).map(s => +s).filter(v => !isNaN(v)); }
+            function median(a) { const b = a.slice().sort((x, y) => x - y); const m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+            function quantile(a, q) { const b = a.slice().sort((x, y) => x - y); const i = (b.length - 1) * q; const lo = Math.floor(i), hi = Math.ceil(i); if (lo === hi) return b[lo]; return b[lo] * (hi - i) + b[hi] * (i - lo); }
+
+            const valsEl = document.getElementById('olVals');
+            const useLog = document.getElementById('useLog');
+            const runBtn = document.getElementById('olRun');
+            const q1El = document.getElementById('q1'), q3El = document.getElementById('q3'), iqrEl = document.getElementById('iqr'), thrEl = document.getElementById('thr');
+            const box = document.getElementById('box'); const ctx = box.getContext('2d');
+
+            function drawBox(values, thrLow, thrHigh) {
+                ctx.clearRect(0, 0, box.width, box.height);
+                if (!values.length) return;
+                const b = values.slice().sort((x, y) => x - y);
+                const w = box.width, h = box.height;
+                const mn = b[0], mx = b[b.length - 1];
+                const sx = v => 40 + (v - mn) * (w - 80) / (mx - mn || 1);
+
+                // axis
+                ctx.strokeStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(40, h - 30); ctx.lineTo(w - 40, h - 30); ctx.stroke();
+
+                const q1 = quantile(b, 0.25), med = median(b), q3 = quantile(b, 0.75);
+
+                // whiskers (thresholds)
+                ctx.strokeStyle = '#9ca3af'; ctx.beginPath(); ctx.moveTo(sx(thrLow), h - 70); ctx.lineTo(sx(thrLow), h - 30); ctx.moveTo(sx(thrHigh), h - 70); ctx.lineTo(sx(thrHigh), h - 30); ctx.stroke();
+
+                // box
+                const yTop = h - 120, yBot = h - 30;
+                ctx.fillStyle = 'rgba(251,146,60,0.2)'; ctx.fillRect(sx(q1), yTop, sx(q3) - sx(q1), yBot - yTop);
+                // median line
+                ctx.strokeStyle = '#fb923c'; ctx.beginPath(); ctx.moveTo(sx(med), yTop); ctx.lineTo(sx(med), yBot); ctx.stroke();
+
+                // points
+                b.forEach(v => {
+                    ctx.fillStyle = (v < thrLow || v > thrHigh) ? 'rgba(239,68,68,0.9)' : 'rgba(16,185,129,0.9)';
+                    ctx.beginPath(); ctx.arc(sx(v), h - 150 + Math.random() * 10, 3, 0, 2 * Math.PI); ctx.fill();
+                });
+            }
+
+            function update() {
+                let vals = parseNums(valsEl.value);
+                if (useLog.checked) { vals = vals.map(v => Math.log(v)); }
+                if (!vals.length) { q1El.textContent = q3El.textContent = iqrEl.textContent = thrEl.textContent = '–'; ctx.clearRect(0, 0, box.width, box.height); return; }
+                const q1 = quantile(vals, 0.25), q3 = quantile(vals, 0.75), IQR = q3 - q1;
+                const thrLow = q1 - 1.5 * IQR, thrHigh = q3 + 1.5 * IQR;
+                q1El.textContent = q1.toFixed(2); q3El.textContent = q3.toFixed(2); iqrEl.textContent = IQR.toFixed(2);
+                thrEl.textContent = '[' + thrLow.toFixed(2) + ', ' + thrHigh.toFixed(2) + ']';
+                drawBox(vals, thrLow, thrHigh);
+            }
+
+            if (runBtn) { runBtn.addEventListener('click', update); }
+            update();
+        })();
+    </script>
+
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+                <div class="flex flex-wrap gap-3">
+                    <a href="../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+                    <a href="../mod/modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+                    <a href="../mod/modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+                    <a href="../mod/modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+                    <a href="../mod/modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+                    <a href="../mod/modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+                </div>
+                <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

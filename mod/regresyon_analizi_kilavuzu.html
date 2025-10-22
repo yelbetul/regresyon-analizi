@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regresyon Analizi: 5 Adım</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f7f9fb;
+        }
+
+        .module-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-gray-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight">
+                <span class="text-indigo-400">5 Adımda</span> Regresyon Analizi Uzmanlık Kılavuzu
+            </h1>
+            <p class="mt-3 text-xl text-gray-300">Ham Veriden İş Kararına Giden Yol Haritası</p>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-700 mb-6 border-b-2 pb-2 border-indigo-200">Kılavuz Haritası</h2>
+            <p class="text-lg text-gray-600">Regresyon analizinde başarılı olmak için bu 5 adımı derinlemesine ve
+                uygulamalı olarak öğrenmelisiniz. Her adım, modelinizin güvenilirliğini artırmak için kritik öneme
+                sahiptir.</p>
+        </section>
+
+        <!-- Modül Kartları -->
+        <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <!-- Modül 1 -->
+            <a href="mod/modul-1/modul1.html"
+                class="module-card bg-white p-8 rounded-xl shadow-xl border-t-4 border-blue-500">
+                <span class="text-5xl mb-4 block text-blue-500">1</span>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Veriyi Yükleme ve Anlama</h3>
+                <p class="text-sm text-gray-600 mt-4">Veri kaynağını doğru belirlemek, <strong>Bağımlı</strong> ve
+                    <strong>Bağımsız</strong> değişkenleri ayırmak ve büyük veri setlerinde bile bellek yönetimini
+                    sağlamak.</p>
+            </a>
+
+            <!-- Modül 2 -->
+            <a href="mod/modul-2/modul2.html"
+                class="module-card bg-white p-8 rounded-xl shadow-xl border-t-4 border-red-500">
+                <span class="text-5xl mb-4 block text-red-500">2</span>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Veri Temizleme (Hata Ayıklama)</h3>
+                <p class="text-sm text-gray-600 mt-4">Bu yüzden <strong>Medyan</strong> ve <strong>Mod</strong> gibi
+                    istatistiksel yöntemlerle eksik veriyi doldurmayı ve <strong>Logaritmik Dönüşüm</strong> ile aykırı
+                    değerlerin etkisini sıfırlamayı öğrenin.</p>
+            </a>
+
+            <!-- Modül 3 -->
+            <a href="mod/modul-3/modul3.html"
+                class="module-card bg-white p-8 rounded-xl shadow-xl border-t-4 border-green-500">
+                <span class="text-5xl mb-4 block text-green-500">3</span>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Veri Ön İşleme ve Özellik Müh.</h3>
+                <p class="text-sm text-gray-600 mt-4"><strong>One-Hot Encoding</strong> ile metinleri sayısallaştırmak
+                    ve <strong>Standardizasyon</strong> ile değişkenlerin büyüklük farklarını eşitleyerek modele adil
+                    bir şans vermek.</p>
+            </a>
+
+            <!-- Modül 4 -->
+            <a href="mod/modul-4/modul4.html"
+                class="module-card bg-white p-8 rounded-xl shadow-xl border-t-4 border-purple-500">
+                <span class="text-5xl mb-4 block text-purple-500">4</span>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Model Oluşturma ve Eğitim</h3>
+                <p class="text-sm text-gray-600 mt-4">Matematiksel temeli anlamak: <strong>En Küçük Kareler Yöntemi
+                        (OLS)</strong> ile en iyi uyum çizgisini bulmak ve modelin katsayılarını (a ve b) hesaplamak.
+                </p>
+            </a>
+
+            <!-- Modül 5 -->
+            <a href="mod/modul-5/modul5.html"
+                class="module-card bg-white p-8 rounded-xl shadow-xl border-t-4 border-yellow-500">
+                <span class="text-5xl mb-4 block text-yellow-500">5</span>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Değerlendirme ve Yorumlama</h3>
+                <p class="text-sm text-gray-600 mt-4">Modelin açıklama gücünü <strong>R-Kare (R²)</strong> ile ölçün ve
+                    <strong>Katsayı Yorumlama</strong> ile iş kararlarını yönlendirecek içgörüler edinin.</p>
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center py-6 mt-12">
+        <p class="text-sm">© 2025 Regresyon Analizi Uzmanlık Kılavuzu. Tüm hakları saklıdır.</p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regresyon Analizi: 5 Adımda Uzmanlık</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+      background: linear-gradient(135deg, #f7f9fb 0%, #f1f5f9 100%);
+    }
+
+    .module-card {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .module-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .title-grad {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-grad {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .progress-ring {
+      transition: stroke-dashoffset 0.5s ease;
+    }
+
+    .floating {
+      animation: floating 3s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .pill {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <!-- Topbar -->
+  <div class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+      <a href="#top" class="font-extrabold text-gray-900 text-xl flex items-center gap-2">
+        <div class="w-8 h-8 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <span class="text-white font-bold text-sm">R</span>
+        </div>
+        Regresyon Kılavuzu
+      </a>
+      <nav class="hidden sm:flex gap-6 text-sm font-medium">
+        <a class="hover:text-indigo-700 transition-colors" href="#map">Harita</a>
+        <a class="hover:text-indigo-700 transition-colors" href="#features">Özellikler</a>
+        <a class="hover:text-indigo-700 transition-colors" href="#how">Kullanım</a>
+        <a class="hover:text-indigo-700 transition-colors" href="#faq">SSS</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <header id="top" class="hero-grad text-white shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center relative overflow-hidden">
+      <!-- Arkaplan Dekorasyonu -->
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-10 left-10 w-20 h-20 bg-white rounded-full floating"></div>
+        <div class="absolute top-32 right-20 w-16 h-16 bg-white rounded-full floating" style="animation-delay: 1s;">
+        </div>
+        <div class="absolute bottom-20 left-1/4 w-12 h-12 bg-white rounded-full floating" style="animation-delay: 2s;">
+        </div>
+      </div>
+
+      <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight mb-6">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-200 to-pink-200">
+          5 Adımda
+        </span>
+        <br>
+        <span class="text-white">Regresyon Uzmanlığı</span>
+      </h1>
+      <p class="text-xl text-indigo-100 max-w-2xl mx-auto leading-relaxed">
+        Ham veriden <strong>iş kararlarına</strong> giden yolculuk.
+        <strong>Görsel laboratuvarlar</strong> ve <strong>pratik senaryolarla</strong> öğrenin.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#map"
+          class="px-8 py-4 bg-white text-indigo-600 rounded-xl font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg">
+          🗺️ Yol Haritasını Keşfet
+        </a>
+        <a href="mod/modul-1/modul1.html"
+          class="px-8 py-4 bg-indigo-500 text-white rounded-xl font-bold hover:bg-indigo-600 transition-all transform hover:scale-105 shadow-lg">
+          🚀 Hemen Başla
+        </a>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3 justify-center">
+        <span class="pill bg-white/20 text-white">Yeni başlayanlar için</span>
+        <span class="pill bg-white/20 text-white">Etkileşimli laboratuvarlar</span>
+        <span class="pill bg-white/20 text-white">Gerçek iş senaryoları</span>
+        <span class="pill bg-white/20 text-white">Pratik kod örnekleri</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <!-- İstatistikler -->
+    <section class="mb-16">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div class="p-6 bg-white rounded-2xl shadow-lg">
+          <div class="text-2xl font-bold text-indigo-600">5</div>
+          <div class="text-sm text-gray-600">Modül</div>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg">
+          <div class="text-2xl font-bold text-green-600">12+</div>
+          <div class="text-sm text-gray-600">İnteraktif Lab</div>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg">
+          <div class="text-2xl font-bold text-purple-600">8</div>
+          <div class="text-sm text-gray-600">Gerçek Senaryo</div>
+        </div>
+        <div class="p-6 bg-white rounded-2xl shadow-lg">
+          <div class="text-2xl font-bold text-orange-600">∞</div>
+          <div class="text-sm text-gray-600">Pratik Uygulama</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map -->
+    <section id="map" class="mb-20">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-gray-800 mb-4">🎯 Öğrenme Yol Haritası</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Her modül bir öncekinin üzerine inşa edilir. <strong>%100 uygulamalı</strong> ve
+          <strong>iş odaklı</strong> bir öğrenme deneyimi.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Modül 1 -->
+        <a href="mod/modul-1/modul1.html" class="module-card group p-8 border-t-4 border-blue-500">
+          <div class="flex items-start justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition-colors">
+              <span class="text-xl font-bold text-blue-600">1</span>
+            </div>
+            <span class="text-xs font-semibold bg-blue-100 text-blue-800 px-2 py-1 rounded">Temel</span>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-3">Veriyi Anlama</h3>
+          <p class="text-gray-600 leading-relaxed">
+            Veri kaynaklarını keşfedin, bağımlı/bağımsız değişkenleri ayırın ve istatistiksel temelleri öğrenin.
+          </p>
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-sm text-blue-600 font-semibold group-hover:underline">Keşfet →</div>
+            <div class="flex gap-1">
+              <div class="w-2 h-2 bg-blue-300 rounded-full group-hover:bg-blue-500"></div>
+              <div class="w-2 h-2 bg-blue-300 rounded-full group-hover:bg-blue-500"></div>
+              <div class="w-2 h-2 bg-blue-300 rounded-full group-hover:bg-blue-500"></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Modül 2 -->
+        <a href="mod/modul-2/modul2.html" class="module-card group p-8 border-t-4 border-red-500">
+          <div class="flex items-start justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition-colors">
+              <span class="text-xl font-bold text-red-600">2</span>
+            </div>
+            <span class="text-xs font-semibold bg-red-100 text-red-800 px-2 py-1 rounded">Temizlik</span>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-3">Veri Temizleme</h3>
+          <p class="text-gray-600 leading-relaxed">
+            Eksik verileri akıllıca doldurun, aykırı değerleri tespit edin ve veri kalitesini artırın.
+          </p>
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-sm text-red-600 font-semibold group-hover:underline">Keşfet →</div>
+            <div class="flex gap-1">
+              <div class="w-2 h-2 bg-red-300 rounded-full group-hover:bg-red-500"></div>
+              <div class="w-2 h-2 bg-red-300 rounded-full group-hover:bg-red-500"></div>
+              <div class="w-2 h-2 bg-red-300 rounded-full group-hover:bg-red-500"></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Modül 3 -->
+        <a href="mod/modul-3/modul3.html" class="module-card group p-8 border-t-4 border-green-500">
+          <div class="flex items-start justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center group-hover:bg-green-200 transition-colors">
+              <span class="text-xl font-bold text-green-600">3</span>
+            </div>
+            <span class="text-xs font-semibold bg-green-100 text-green-800 px-2 py-1 rounded">Mühendislik</span>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-3">Özellik Mühendisliği</h3>
+          <p class="text-gray-600 leading-relaxed">
+            Kategorik verileri dönüştürün, ölçek sorunlarını çözün ve model için ideal özellikleri yaratın.
+          </p>
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-sm text-green-600 font-semibold group-hover:underline">Keşfet →</div>
+            <div class="flex gap-1">
+              <div class="w-2 h-2 bg-green-300 rounded-full group-hover:bg-green-500"></div>
+              <div class="w-2 h-2 bg-green-300 rounded-full group-hover:bg-green-500"></div>
+              <div class="w-2 h-2 bg-green-300 rounded-full group-hover:bg-green-500"></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Modül 4 -->
+        <a href="mod/modul-4/modul4.html" class="module-card group p-8 border-t-4 border-purple-500">
+          <div class="flex items-start justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center group-hover:bg-purple-200 transition-colors">
+              <span class="text-xl font-bold text-purple-600">4</span>
+            </div>
+            <span class="text-xs font-semibold bg-purple-100 text-purple-800 px-2 py-1 rounded">Modelleme</span>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-3">Model Oluşturma</h3>
+          <p class="text-gray-600 leading-relaxed">
+            Farklı algoritmaları deneyin, hiperparametre optimizasyonu yapın ve en iyi modeli seçin.
+          </p>
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-sm text-purple-600 font-semibold group-hover:underline">Keşfet →</div>
+            <div class="flex gap-1">
+              <div class="w-2 h-2 bg-purple-300 rounded-full group-hover:bg-purple-500"></div>
+              <div class="w-2 h-2 bg-purple-300 rounded-full group-hover:bg-purple-500"></div>
+              <div class="w-2 h-2 bg-purple-300 rounded-full group-hover:bg-purple-500"></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Modül 5 -->
+        <a href="mod/modul-5/modul5.html" class="module-card group p-8 border-t-4 border-yellow-500">
+          <div class="flex items-start justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center group-hover:bg-yellow-200 transition-colors">
+              <span class="text-xl font-bold text-yellow-600">5</span>
+            </div>
+            <span class="text-xs font-semibold bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Değerlendirme</span>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-3">Değerlendirme & Yorum</h3>
+          <p class="text-gray-600 leading-relaxed">
+            Model performansını ölçün, sonuçları yorumlayın ve iş kararlarına dönüştürün.
+          </p>
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-sm text-yellow-600 font-semibold group-hover:underline">Keşfet →</div>
+            <div class="flex gap-1">
+              <div class="w-2 h-2 bg-yellow-300 rounded-full group-hover:bg-yellow-500"></div>
+              <div class="w-2 h-2 bg-yellow-300 rounded-full group-hover:bg-yellow-500"></div>
+              <div class="w-2 h-2 bg-yellow-300 rounded-full group-hover:bg-yellow-500"></div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Başarı Sertifikası -->
+        <div class="module-card group p-8 border-t-4 border-indigo-500 bg-gradient-to-br from-indigo-50 to-purple-50">
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+              <span class="text-xl font-bold text-indigo-600">🎓</span>
+            </div>
+            <span class="text-xs font-semibold bg-indigo-100 text-indigo-800 px-2 py-1 rounded">Sertifika</span>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800 mb-3">Uzmanlık Kazanın</h3>
+          <p class="text-gray-600 leading-relaxed">
+            Tüm modülleri tamamlayarak regresyon analizinde uzman seviyeye ulaşın ve pratik projelerle becerilerinizi
+            kanıtlayın.
+          </p>
+          <div class="mt-6 p-4 bg-white rounded-lg border border-indigo-200">
+            <div class="text-sm text-indigo-700 font-semibold">🎉 Tebrikler! Yolculuğun sonuna yaklaşıyorsunuz</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Özellikler -->
+    <section id="features" class="mb-20">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-gray-800 mb-4">🚀 Benzersiz Özellikler</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Geleneksel eğitimlerden farklı olarak, <strong>pratik odaklı</strong> ve
+          <strong>iş dünyası gerçeklerine</strong> dayalı bir öğrenme deneyimi.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <span class="text-2xl">🔬</span>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-3">İnteraktif Laboratuvarlar</h3>
+          <p class="text-gray-600">
+            Slider'ları hareket ettirin, parametreleri değiştirin ve sonuçları gerçek zamanlı görün.
+          </p>
+        </div>
+
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <span class="text-2xl">💼</span>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-3">Gerçek İş Senaryoları</h3>
+          <p class="text-gray-600">
+            Emlak, perakende, üretim ve sağlık sektörlerinden gerçek hayat problemleri.
+          </p>
+        </div>
+
+        <div class="text-center p-6">
+          <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <span class="text-2xl">🎯</span>
+          </div>
+          <h3 class="text-xl font-bold text-gray-800 mb-3">İş Kararı Odaklı</h3>
+          <p class="text-gray-600">
+            Sadece model metriklerini değil, iş kararlarına nasıl dönüştüreceğinizi öğrenin.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to -->
+    <section id="how" class="mb-20">
+      <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">📚 Nasıl Kullanılır?</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="p-8 bg-white rounded-2xl shadow-lg border border-gray-100">
+          <div class="text-4xl mb-4">1️⃣</div>
+          <h3 class="text-xl font-bold text-gray-800 mb-4">Sırayla İlerleyin</h3>
+          <p class="text-gray-600">
+            Modülleri sırasıyla tamamlayın. Her biri bir öncekinin üzerine inşa edilmiştir.
+            Temelleri sağlam atın.
+          </p>
+        </div>
+        <div class="p-8 bg-white rounded-2xl shadow-lg border border-gray-100">
+          <div class="text-4xl mb-4">2️⃣</div>
+          <h3 class="text-xl font-bold text-gray-800 mb-4">Laboratuvarları Deneyin</h3>
+          <p class="text-gray-600">
+            Butonlara tıklayın, slider'ları oynatın. Öğrenmenin en hızlı yolu
+            <strong>dokunmak ve denemektir</strong>.
+          </p>
+        </div>
+        <div class="p-8 bg-white rounded-2xl shadow-lg border border-gray-100">
+          <div class="text-4xl mb-4">3️⃣</div>
+          <h3 class="text-xl font-bold text-gray-800 mb-4">Kodları Uygulayın</h3>
+          <p class="text-gray-600">
+            Hazır kod şablonlarını kopyalayın, kendi verilerinizle deneyin.
+            Tüm örnekler <strong>production-ready</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <!-- Detaylı Mini Sözlük -->
+    <section class="mb-20">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-gray-800 mb-4">📚 Regresyon Sözlüğü</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Temel kavramları <strong>interaktif olarak</strong> keşfedin. Her terimin iş dünyasındaki
+          karşılığını ve pratik kullanımını öğrenin.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Terim 1 -->
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+              <span class="text-blue-600 font-bold">Y</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800">Bağımlı Değişken</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-3">
+            Tahmin etmek istediğimiz hedef değişken. Modelin çıktısı olarak düşünülebilir.
+          </p>
+          <div class="p-3 bg-blue-50 rounded-lg">
+            <p class="text-xs text-blue-700 font-semibold">💼 İş Örneği:</p>
+            <p class="text-xs text-blue-600">Ev fiyatı, müşteri harcaması, üretim verimliliği</p>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs">
+            <span class="text-gray-500">Diğer İsimler:</span>
+            <span class="text-gray-700">Hedef, Output, Response</span>
+          </div>
+        </div>
+
+        <!-- Terim 2 -->
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+              <span class="text-green-600 font-bold">X</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800">Bağımsız Değişken</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-3">
+            Hedef değişkeni etkilediğini düşündüğümüz açıklayıcı faktörler.
+          </p>
+          <div class="p-3 bg-green-50 rounded-lg">
+            <p class="text-xs text-green-700 font-semibold">💼 İş Örneği:</p>
+            <p class="text-xs text-green-600">Metrekare, lokasyon, gelir seviyesi, ekipman yaşı</p>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs">
+            <span class="text-gray-500">Diğer İsimler:</span>
+            <span class="text-gray-700">Feature, Predictor, Input</span>
+          </div>
+        </div>
+
+        <!-- Terim 3 -->
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+              <span class="text-purple-600 font-bold">R²</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800">R-Kare (Açıklama Gücü)</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-3">
+            Modelin verideki varyansı ne kadar iyi açıkladığını gösteren metrik (0-1 arası).
+          </p>
+          <div class="p-3 bg-purple-50 rounded-lg">
+            <p class="text-xs text-purple-700 font-semibold">📈 Yorumlama:</p>
+            <p class="text-xs text-purple-600">0.8 = Değişkenler hedefin %80'ini açıklıyor</p>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs text-gray-600 mb-1">
+              <span>Zayıf</span>
+              <span>Mükemmel</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="bg-purple-600 h-2 rounded-full" style="width: 80%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terim 4 -->
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+              <span class="text-red-600 font-bold">RMSE</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800">Kök Ort. Kare Hata</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-3">
+            Tahminlerin gerçek değerlerden ortalama ne kadar saptığını gösterir.
+          </p>
+          <div class="p-3 bg-red-50 rounded-lg">
+            <p class="text-xs text-red-700 font-semibold">💡 İş Yorumu:</p>
+            <p class="text-xs text-red-600">"Tahminler ortalama ±X birim hata yapıyor"</p>
+          </div>
+          <div class="mt-3 text-xs text-gray-600">
+            <span class="font-semibold">⚠️ Dikkat:</span> Aşırı değerlere duyarlı
+          </div>
+        </div>
+
+        <!-- Terim 5 -->
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+              <span class="text-orange-600 font-bold">MAE</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800">Ort. Mutlak Hata</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-3">
+            Tahmin hatalarının mutlak değerlerinin ortalaması. Daha robust bir metrik.
+          </p>
+          <div class="p-3 bg-orange-50 rounded-lg">
+            <p class="text-xs text-orange-700 font-semibold">💡 İş Yorumu:</p>
+            <p class="text-xs text-orange-600">"Ortalama X birim hata var"</p>
+          </div>
+          <div class="mt-3 text-xs text-gray-600">
+            <span class="font-semiboid">✅ Avantaj:</span> Aykırı değerlerden daha az etkilenir
+          </div>
+        </div>
+
+        <!-- Terim 6 -->
+        <div class="p-6 bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-all">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+              <span class="text-teal-600 font-bold">β</span>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800">Katsayı (Coefficient)</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-3">
+            Bağımsız değişkenlerin hedef üzerindeki etki büyüklüğünü gösterir.
+          </p>
+          <div class="p-3 bg-teal-50 rounded-lg">
+            <p class="text-xs text-teal-700 font-semibold">📊 Yorumlama:</p>
+            <p class="text-xs text-teal-600">"Metrekare 1 birim artarsa fiyat 5,000 TL artar"</p>
+          </div>
+          <div class="mt-3 text-xs text-gray-600">
+            <span class="font-semibold">🎯 Önemli:</span> Pozitif/Negatif yön ve büyüklük
+          </div>
+        </div>
+      </div>
+
+      <!-- İnteraktif Örnek -->
+      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">🎯 Canlı Örnek: Terimleri İş Bağlamında Görün</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <div class="p-4 bg-white rounded-lg shadow">
+              <h4 class="font-semibold text-gray-800 mb-3">🏠 Emlak Senaryosu</h4>
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Bağımlı Değişken (Y):</span>
+                  <span class="font-semibold text-blue-600">Ev Fiyatı</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Bağımsız Değişken (X):</span>
+                  <span class="font-semibold text-green-600">m², Lokasyon, Oda</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">R² = 0.85:</span>
+                  <span class="font-semibold text-purple-600">%85 açıklama gücü</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">RMSE = 50,000:</span>
+                  <span class="font-semibold text-red-600">±50K TL hata</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="p-4 bg-white rounded-lg shadow">
+              <h4 class="font-semibold text-gray-800 mb-3">📈 Katsayı Yorumu</h4>
+              <div class="space-y-3 text-sm">
+                <div class="p-2 bg-green-50 rounded">
+                  <div class="font-semibold text-green-700">Metrekare: +5,000</div>
+                  <div class="text-green-600 text-xs">Her m² artış fiyatı 5,000 TL artırır</div>
+                </div>
+                <div class="p-2 bg-red-50 rounded">
+                  <div class="font-semibold text-red-700">Bina Yaşı: -2,000</div>
+                  <div class="text-red-600 text-xs">Her yıl fiyatı 2,000 TL azaltır</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gelişmiş SSS -->
+    <section id="faq" class="mb-20">
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold text-gray-800 mb-4">❓ Sık Sorulan Sorular</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Regresyon yolculuğunuzda karşılaşabileceğiniz tüm sorular ve
+          <strong>detaylı cevapları</strong>.
+        </p>
+      </div>
+
+      <div class="max-w-4xl mx-auto space-y-6">
+        <!-- SSS 1 -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          <button onclick="toggleFAQ('faq1')"
+            class="w-full p-6 text-left flex justify-between items-center hover:bg-gray-50 transition-colors">
+            <h3 class="text-lg font-semibold text-gray-800">
+              🎯 Hiç istatistik bilgim yok, başlayabilir miyim?
+            </h3>
+            <svg id="icon-faq1" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none"
+              stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div id="faq1" class="hidden px-6 pb-6">
+            <div class="space-y-4">
+              <p class="text-gray-600">
+                <strong>Kesinlikle evet!</strong> Kılavuz tamamen sıfırdan başlayanlar için tasarlandı.
+              </p>
+              <div class="grid md:grid-cols-2 gap-4 text-sm">
+                <div class="p-3 bg-blue-50 rounded-lg">
+                  <div class="font-semibold text-blue-700 mb-1">✅ Sıfırdan Başlangıç</div>
+                  <div class="text-blue-600">Modül 1 "veri nedir?" ile başlar</div>
+                </div>
+                <div class="p-3 bg-green-50 rounded-lg">
+                  <div class="font-semibold text-green-700 mb-1">🎨 Görsel Öğrenme</div>
+                  <div class="text-green-600">Konseptler önce görselle anlatılır</div>
+                </div>
+              </div>
+              <p class="text-gray-600">
+                Her matematiksel konsept öncesinde <strong>görsel sezgi</strong> ve
+                <strong>interaktif demo</strong> ile desteklenir. Formüller sadece
+                anlayışı derinleştirmek için kullanılır.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SSS 2 -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          <button onclick="toggleFAQ('faq2')"
+            class="w-full p-6 text-left flex justify-between items-center hover:bg-gray-50 transition-colors">
+            <h3 class="text-lg font-semibold text-gray-800">
+              📊 Hangi metrikleri ne zaman kullanmalıyım?
+            </h3>
+            <svg id="icon-faq2" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none"
+              stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div id="faq2" class="hidden px-6 pb-6">
+            <div class="space-y-4">
+              <p class="text-gray-600">
+                Farklı metrikler farklı amaçlar için uygundur. İşte pratik bir rehber:
+              </p>
+              <div class="grid md:grid-cols-3 gap-4 text-sm">
+                <div class="p-4 bg-purple-50 rounded-lg text-center">
+                  <div class="text-2xl mb-2">R²</div>
+                  <div class="font-semibold text-purple-700">Açıklama Gücü</div>
+                  <div class="text-purple-600 text-xs mt-1">Modelin genel performansı</div>
+                </div>
+                <div class="p-4 bg-red-50 rounded-lg text-center">
+                  <div class="text-2xl mb-2">RMSE</div>
+                  <div class="font-semibold text-red-700">Büyük Hata Cezası</div>
+                  <div class="text-red-600 text-xs mt-1">Aşırı değerler önemliyse</div>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-lg text-center">
+                  <div class="text-2xl mb-2">MAE</div>
+                  <div class="font-semibold text-orange-700">Robust Metrik</div>
+                  <div class="text-orange-600 text-xs mt-1">Aykırı değerler varsa</div>
+                </div>
+              </div>
+              <p class="text-gray-600 text-sm">
+                <strong>Pratik tavsiye:</strong> R² ile genel performansı, RMSE/MAE ile hata büyüklüğünü takip edin.
+                İş birimleri için MAE daha anlaşılırdır.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SSS 3 -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          <button onclick="toggleFAQ('faq3')"
+            class="w-full p-6 text-left flex justify-between items-center hover:bg-gray-50 transition-colors">
+            <h3 class="text-lg font-semibold text-gray-800">
+              💻 Hangi programlama dili ve araçları kullanmalıyım?
+            </h3>
+            <svg id="icon-faq3" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none"
+              stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div id="faq3" class="hidden px-6 pb-6">
+            <div class="space-y-4">
+              <p class="text-gray-600">
+                Kılavuzdaki örnekler <strong>Python</strong> tabanlı olsa da, konseptler evrenseldir:
+              </p>
+              <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="font-semibold text-gray-700 mb-3">🐍 Python (Önerilen)</h4>
+                  <ul class="space-y-2 text-sm text-gray-600">
+                    <li>• <strong>pandas:</strong> Veri işleme</li>
+                    <li>• <strong>scikit-learn:</strong> Makine öğrenmesi</li>
+                    <li>• <strong>matplotlib/seaborn:</strong> Görselleştirme</li>
+                    <li>• <strong>statsmodels:</strong> İstatistiksel analiz</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-700 mb-3">🔧 Alternatifler</h4>
+                  <ul class="space-y-2 text-sm text-gray-600">
+                    <li>• <strong>R:</strong> İstatistiksel analiz</li>
+                    <li>• <strong>Excel:</strong> Temel regresyon</li>
+                    <li>• <strong>SQL:</strong> Veritabanı analizi</li>
+                    <li>• <strong>No-code araçlar:</strong> RapidMiner, KNIME</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="text-gray-600 text-sm">
+                <strong>Başlangıç için:</strong> Python + scikit-learn kombinasyonu en esnek ve
+                endüstri standardı çözümdür.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SSS 4 -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          <button onclick="toggleFAQ('faq4')"
+            class="w-full p-6 text-left flex justify-between items-center hover:bg-gray-50 transition-colors">
+            <h3 class="text-lg font-semibold text-gray-800">
+              🎯 Modelim kötü performans gösteriyor, ne yapmalıyım?
+            </h3>
+            <svg id="icon-faq4" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none"
+              stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div id="faq4" class="hidden px-6 pb-6">
+            <div class="space-y-4">
+              <p class="text-gray-600">
+                Düşük performansın birçok nedeni olabilir. İşte sistematik çözüm yaklaşımı:
+              </p>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3 p-3 bg-yellow-50 rounded-lg">
+                  <span class="text-yellow-600 font-bold">1</span>
+                  <div>
+                    <div class="font-semibold text-yellow-700">Veri Kalitesi Kontrolü</div>
+                    <div class="text-yellow-600 text-sm">Eksik veri, aykırı değer, yanlış format</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 p-3 bg-blue-50 rounded-lg">
+                  <span class="text-blue-600 font-bold">2</span>
+                  <div>
+                    <div class="font-semibold text-blue-700">Özellik Mühendisliği</div>
+                    <div class="text-blue-600 text-sm">Yeni feature'lar, dönüşümler, encoding</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 p-3 bg-green-50 rounded-lg">
+                  <span class="text-green-600 font-bold">3</span>
+                  <div>
+                    <div class="font-semibold text-green-700">Model Seçimi</div>
+                    <div class="text-green-600 text-sm">Farklı algoritmalar deneyin</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3 p-3 bg-purple-50 rounded-lg">
+                  <span class="text-purple-600 font-bold">4</span>
+                  <div>
+                    <div class="font-semibold text-purple-700">Hiperparametre Optimizasyonu</div>
+                    <div class="text-purple-600 text-sm">Grid search, random search</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SSS 5 -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          <button onclick="toggleFAQ('faq5')"
+            class="w-full p-6 text-left flex justify-between items-center hover:bg-gray-50 transition-colors">
+            <h3 class="text-lg font-semibold text-gray-800">
+              ⏱️ Tüm kılavuzu tamamlamak ne kadar sürer?
+            </h3>
+            <svg id="icon-faq5" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none"
+              stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div id="faq5" class="hidden px-6 pb-6">
+            <div class="space-y-4">
+              <p class="text-gray-600">
+                Öğrenme hızınıza bağlı olarak değişmekle birlikte, tipik tamamlama süreleri:
+              </p>
+              <div class="grid md:grid-cols-3 gap-4 text-center">
+                <div class="p-4 bg-gray-50 rounded-lg">
+                  <div class="text-2xl font-bold text-blue-600">8-12</div>
+                  <div class="text-sm text-gray-600">saat</div>
+                  <div class="text-xs text-gray-500 mt-1">Yoğun Tempo</div>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-lg">
+                  <div class="text-2xl font-bold text-green-600">15-20</div>
+                  <div class="text-sm text-gray-600">saat</div>
+                  <div class="text-xs text-gray-500 mt-1">Orta Tempo</div>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-lg">
+                  <div class="text-2xl font-bold text-purple-600">1-2</div>
+                  <div class="text-sm text-gray-600">hafta</div>
+                  <div class="text-xs text-gray-500 mt-1">Yavaş Tempo</div>
+                </div>
+              </div>
+              <p class="text-gray-600 text-sm">
+                <strong>Öneri:</strong> Günde 1-2 saat ayırarak 1-2 haftada tamamlayabilirsiniz.
+                Her modül sonunda pratik yapmak öğrenmeyi pekiştirir.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- CTA -->
+    <section class="text-center">
+      <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl p-12 text-white">
+        <h2 class="text-3xl font-bold mb-4">🚀 Öğrenmeye Hazır mısınız?</h2>
+        <p class="text-indigo-100 text-xl mb-8 max-w-2xl mx-auto">
+          Regresyon analizinde uzmanlaşmak ve verilerden değer yaratmak için ilk adımı atın.
+        </p>
+        <a href="mod/modul-1/modul1.html"
+          class="inline-block px-8 py-4 bg-white text-indigo-600 rounded-xl font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg">
+          ÜCRETSİZ Başla →
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-12 mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-8">
+        <div>
+          <h4 class="font-semibold text-lg mb-4">Kılavuz</h4>
+          <ul class="space-y-2 text-gray-300">
+            <li><a class="hover:text-white transition-colors" href="#map">Yol Haritası</a></li>
+            <li><a class="hover:text-white transition-colors" href="#features">Özellikler</a></li>
+            <li><a class="hover:text-white transition-colors" href="#how">Nasıl Kullanılır?</a></li>
+            <li><a class="hover:text-white transition-colors" href="#faq">SSS</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-lg mb-4">Modüller</h4>
+          <ul class="space-y-2 text-gray-300">
+            <li><a class="hover:text-white transition-colors" href="mod/modul-1/modul1.html">Modül 1 – Veriyi Anlama</a>
+            </li>
+            <li><a class="hover:text-white transition-colors" href="mod/modul-2/modul2.html">Modül 2 – Temizleme</a>
+            </li>
+            <li><a class="hover:text-white transition-colors" href="mod/modul-3/modul3.html">Modül 3 – Ön İşleme</a>
+            </li>
+            <li><a class="hover:text-white transition-colors" href="mod/modul-4/modul4.html">Modül 4 – Modelleme</a>
+            </li>
+            <li><a class="hover:text-white transition-colors" href="mod/modul-5/modul5.html">Modül 5 – Değerlendirme</a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-lg mb-4">Popüler Lab'lar</h4>
+          <ul class="space-y-2 text-gray-300">
+            <li><a class="hover:text-white transition-colors" href="mod/modul-3/modul3-1.html">One-Hot Encoding</a></li>
+            <li><a class="hover:text-white transition-colors" href="mod/modul-4/modul4-1.html">OLS Regresyon</a></li>
+            <li><a class="hover:text-white transition-colors" href="mod/modul-5/modul5-1.html">Metrikler Lab</a></li>
+            <li><a class="hover:text-white transition-colors" href="mod/modul-5/modul5-2.html">Karar Destek</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-lg mb-4">Hakkında</h4>
+          <p class="text-gray-300">
+            © 2025 Regresyon Analizi Uzmanlık Kılavuzu.<br>
+            <span class="text-sm">Tüm hakları saklıdır.</span>
+          </p>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+        <p>🎯 Ham veriden iş kararına giden yolculuğunuzda yanınızdayız</p>
+      </div>
+    </div>
+  </footer>
+  <script>
+    // SSS Açma/Kapama Fonksiyonu
+    function toggleFAQ(id) {
+      const faq = document.getElementById(id);
+      const icon = document.getElementById('icon-' + id);
+
+      faq.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    // İlk açılışta bazı SSS'leri açık bırak
+    document.addEventListener('DOMContentLoaded', function () {
+      // İlk SSS'yi açık bırak
+      toggleFAQ('faq1');
+    });
+  </script>
+</body>
+
+</html>

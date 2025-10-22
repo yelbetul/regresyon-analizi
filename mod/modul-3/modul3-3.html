@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.3: Özellik Seçimi & VIF Sezgisi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .module-badge {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .explanation-box {
+      background: #faf5ff;
+      border-left: 4px solid #a855f7;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 0.5rem;
+    }
+
+    .step-box {
+      background: #f0f9ff;
+      border: 2px solid #7dd3fc;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .step-number {
+      background: #0ea5e9;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      margin-right: 1rem;
+    }
+
+    .correlation-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+      padding: 0.5rem;
+      background: #f8fafc;
+      border-radius: 0.5rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .interactive-demo {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .demo-item {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .demo-item:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-fuchsia-700 hover:text-fuchsia-900" href="modul3-2.html">← 3.2</a>
+      </h1>
+      <span class="text-lg font-bold text-gray-800">3.3. Özellik Seçimi & VIF Analizi</span>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-fuchsia-600 space-y-6">
+
+      <!-- MODÜL BAŞLIĞI -->
+      <section class="text-center space-y-4">
+        <div class="module-badge inline-block">MODÜL 3.3</div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold title-grad">
+          Özellik Seçimi & VIF Analizi
+        </h1>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+          Aynı hikayeyi iki kere anlatan değişkenleri tespit edin! 📊<br>
+          Modelinizin kafasını karıştıran gereksiz özellikleri temizleyin.
+        </p>
+      </section>
+
+      <!-- ADIM ADIM REHBER -->
+      <section class="step-box">
+        <h2 class="text-2xl font-bold text-sky-800 mb-4">🎯 Nasıl Kullanacaksınız? (3 Adım)</h2>
+
+        <div class="flex items-start mb-4">
+          <div class="step-number">1</div>
+          <div>
+            <h3 class="font-bold text-gray-800">Verinizi Girin</h3>
+            <p class="text-sm text-gray-600">Aşağıdaki kutuya sayısal verilerinizi girin veya örnek veriyi kullanın</p>
+          </div>
+        </div>
+
+        <div class="flex items-start mb-4">
+          <div class="step-number">2</div>
+          <div>
+            <h3 class="font-bold text-gray-800">"Analiz Et" Butonuna Tıklayın</h3>
+            <p class="text-sm text-gray-600">Sistem otomatik olarak korelasyonları ve VIF değerlerini analiz edecek</p>
+          </div>
+        </div>
+
+        <div class="flex items-start">
+          <div class="step-number">3</div>
+          <div>
+            <h3 class="font-bold text-gray-800">Sonuçları Yorumlayın</h3>
+            <p class="text-sm text-gray-600">Kırmızı renkli hücrelere ve yüksek VIF değerlerine dikkat edin</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KONU ANLATIMI -->
+      <section class="p-6 card border-l-4 border-fuchsia-700 space-y-6">
+        <h2 class="text-2xl font-bold text-fuchsia-800">Neden Özellik Seçimi Gerekli?</h2>
+
+        <div class="explanation-box">
+          <h3 class="font-bold text-fuchsia-800 text-lg mb-2">🤔 Problem: Aynı Bilgiyi Tekrar Eden Değişkenler</h3>
+          <p class="text-gray-700">
+            Eğer iki değişken <strong>aynı bilgiyi</strong> taşıyorsa (örneğin "metrekare" ve "metrekare + 1"),
+            modeliniz hangisinin daha önemli olduğuna karar veremez. Bu da <strong>kararsız ve güvenilmez</strong>
+            sonuçlara yol açar.
+          </p>
+        </div>
+
+        <!-- INTERAKTİF DEMO - KORELASYON -->
+        <div class="interactive-demo">
+          <h3 class="font-bold text-gray-800 mb-4">📊 Korelasyon Nedir? Nasıl Yorumlanır?</h3>
+
+          <div class="grid grid-cols-3 gap-4 mb-6">
+            <div class="demo-item text-center p-4 bg-green-50 rounded-lg">
+              <div class="text-3xl mb-2">🟢</div>
+              <div class="font-semibold text-green-700">Düşük Korelasyon</div>
+              <p class="text-sm text-gray-600 mt-2">|r| < 0.5</p>
+                  <div class="text-xs text-green-600 mt-1">Değişkenler bağımsız</div>
+            </div>
+            <div class="demo-item text-center p-4 bg-yellow-50 rounded-lg">
+              <div class="text-3xl mb-2">🟡</div>
+              <div class="font-semibold text-yellow-700">Orta Korelasyon</div>
+              <p class="text-sm text-gray-600 mt-2">0.5 ≤ |r| < 0.8</p>
+                  <div class="text-xs text-yellow-600 mt-1">Dikkat edilmeli</div>
+            </div>
+            <div class="demo-item text-center p-4 bg-red-50 rounded-lg">
+              <div class="text-3xl mb-2">🔴</div>
+              <div class="font-semibold text-red-700">Yüksek Korelasyon</div>
+              <p class="text-sm text-gray-600 mt-2">|r| ≥ 0.8</p>
+              <div class="text-xs text-red-600 mt-1">Problem! Birini çıkarın</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIF AÇIKLAMASI -->
+        <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-400">
+          <h4 class="font-bold text-purple-800 mb-2">🎯 VIF (Variance Inflation Factor) Nedir?</h4>
+          <p class="text-sm text-purple-700">
+            <strong>VIF</strong>, bir değişkenin diğer değişkenler tarafından ne kadar iyi açıklandığını ölçer.
+            Yüksek VIF değeri (<strong>> 5-10</strong>), o değişkenin gereksiz olduğunu gösterir.
+          </p>
+          <p class="text-xs text-purple-600 mt-2">
+            <strong>Formül:</strong> VIF ≈ 1 / (1 - R²) &nbsp;|&nbsp;
+            <strong>İyi:</strong> VIF < 5 &nbsp;|&nbsp; <strong>Kötü:</strong> VIF > 10
+          </p>
+        </div>
+
+        <!-- ÇÖZÜM ÖNERİLERİ -->
+        <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-400">
+          <h4 class="font-bold text-green-800 mb-2">✅ Ne Yapmalıyım?</h4>
+          <div class="grid md:grid-cols-2 gap-4 text-sm text-green-700">
+            <div>
+              <strong>Yüksek korelasyon bulursan:</strong>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li>Değişkenlerden birini çıkar</li>
+                <li>Domain bilgisine göre seçim yap</li>
+                <li>Yeni bir özellik oluştur (ortalama, oran vb.)</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Yüksek VIF bulursan:</strong>
+              <ul class="list-disc pl-5 mt-1 space-y-1">
+                <li>Değişkeni çıkar</li>
+                <li>Ridge/Lasso regresyon kullan</li>
+                <li>PCA ile boyut indirgeme yap</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VERİ ANALİZ BÖLÜMÜ -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="p-4 card border">
+          <h3 class="font-bold text-gray-800 mb-2">🔍 A) Verinizi Analiz Edin</h3>
+          <p class="text-sm text-gray-600 mb-3">Örnek veriyi kullanabilir veya kendi verinizi yapıştırabilirsiniz:</p>
+
+          <textarea id="fsCsv" class="w-full h-48 p-3 border rounded text-sm font-mono">metrekare,oda_sayisi,bina_yasi,kat,fiyat
+85,3,8,2,3200000
+70,2,15,1,2800000
+120,4,5,3,4500000
+55,2,25,1,2200000
+150,5,2,4,5200000
+110,4,7,2,3800000
+95,3,12,2,3500000</textarea>
+
+          <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+            <label class="flex flex-col">
+              <span class="font-semibold mb-1">Korelasyon Eşiği</span>
+              <input id="corrThr" type="number" value="0.85" min="0" max="0.99" step="0.01"
+                class="w-full p-2 border rounded">
+              <span class="text-xs text-gray-500 mt-1">|r| > bu değer riskli</span>
+            </label>
+            <label class="flex flex-col">
+              <span class="font-semibold mb-1">VIF Eşiği (R²)</span>
+              <input id="r2Thr" type="number" value="0.90" min="0.5" max="0.99" step="0.01"
+                class="w-full p-2 border rounded">
+              <span class="text-xs text-gray-500 mt-1">R² > bu değer riskli</span>
+            </label>
+          </div>
+          <button id="fsRun"
+            class="mt-4 px-4 py-2 bg-fuchsia-600 text-white rounded hover:bg-fuchsia-700 font-semibold w-full">
+            🚀 Analiz Et
+          </button>
+        </div>
+
+        <div class="p-4 card border">
+          <h3 class="font-bold text-gray-800 mb-2">🎨 B) Korelasyon Isı Haritası</h3>
+          <p class="text-sm text-gray-600 mb-3">Renkler değişkenler arasındaki ilişkiyi gösterir:</p>
+
+          <div class="bg-white p-4 rounded-lg border">
+            <canvas id="heat" width="560" height="400" class="w-full rounded"></canvas>
+          </div>
+
+          <!-- AÇIKLAYICI LEJANT -->
+          <div class="correlation-legend">
+            <div class="legend-item">
+              <div class="legend-color bg-green-500"></div>
+              <span>Güvenli (|r| < 0.5)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color bg-yellow-500"></div>
+              <span>Dikkat (0.5 ≤ |r| < 0.8)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-color bg-red-500"></div>
+              <span>Riskli (|r| ≥ 0.8)</span>
+            </div>
+          </div>
+
+          <div class="mt-3 text-xs text-gray-500 text-center">
+            💡 <strong>İpucu:</strong> Çapraz çizgi (kendisiyle korelasyon) her zaman 1.0'dır, bunları görmezden gelin!
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALİZ SONUÇLARI -->
+      <div class="p-4 card border">
+        <h3 class="font-bold text-gray-800 mb-2">📊 C) Analiz Sonuçları & Öneriler</h3>
+        <div id="fsSuggest" class="text-sm space-y-3">
+          <div class="text-center text-gray-500 py-8">
+            🎯 "Analiz Et" butonuna tıklayın, sonuçlar burada görünecek
+          </div>
+        </div>
+      </div>
+
+      <!-- VIF DEĞERLERİ -->
+      <div class="p-4 card border">
+        <h3 class="font-bold text-gray-800 mb-2">📈 D) VIF Değerleri (Yaklaşık)</h3>
+        <p class="text-sm text-gray-700 mb-3">
+          Her değişkenin diğer değişkenlerle ilişkisini gösteren yaklaşık VIF değerleri:
+        </p>
+        <div id="vifList" class="text-xs mono bg-gray-50 border rounded p-3 overflow-auto max-h-40">
+          Analiz sonuçları burada görünecek...
+        </div>
+        <div class="mt-2 text-xs text-gray-500">
+          💡 <strong>VIF < 5:</strong> Güvenli &nbsp;|&nbsp;
+              <strong>VIF 5-10:</strong> Dikkat &nbsp;|&nbsp;
+              <strong>VIF > 10:</strong> Riskli - Çıkarılmalı
+        </div>
+      </div>
+
+      <!-- INTERAKTİF DEMO - PROBLEM YARATMA -->
+      <div class="p-4 card border">
+        <h3 class="font-bold text-gray-800 mb-2">🎮 E) Problem Yaratmayı Deneyin!</h3>
+        <p class="text-sm text-gray-700 mb-4">
+          Aşağıda yapay olarak <strong>mükemmel korelasyon</strong>lu bir sütun ekleyin ve
+          ısı haritasının nasıl <strong>kırmızıya döndüğünü</strong> gözlemleyin.
+        </p>
+
+        <div class="grid sm:grid-cols-5 gap-3 text-sm items-end">
+          <div class="sm:col-span-2">
+            <label class="font-semibold mb-1 block">Yeni sütun adı</label>
+            <input id="linNew" value="metrekare_kopya" class="w-full p-2 border rounded">
+          </div>
+          <div>
+            <label class="font-semibold mb-1 block">Çarpan (a)</label>
+            <input id="linA" type="number" value="1" class="w-full p-2 border rounded">
+          </div>
+          <div>
+            <label class="font-semibold mb-1 block">Sabit (b)</label>
+            <input id="linB" type="number" value="0" class="w-full p-2 border rounded">
+          </div>
+          <button id="linAdd" class="px-3 py-2 bg-gray-800 text-white rounded hover:bg-black font-semibold">
+            Sütun Ekle
+          </button>
+        </div>
+
+        <p class="text-xs text-gray-500 mt-2">
+          <strong>Deneyin:</strong> a=1, b=0 yaparsanız mükemmel korelasyon (kırmızı) yaratırsınız!<br>
+          <strong>Formül:</strong> <code>yeni_sütun = a × metrekare + b</code>
+        </p>
+      </div>
+
+      <!-- KOD ŞABLONU -->
+      <section class="p-6 card border-l-4 border-gray-400 space-y-4">
+        <h2 class="text-xl font-bold text-gray-800">💻 Gerçek Kod Örneği</h2>
+        <pre class="mono text-xs bg-gray-900 text-gray-100 p-3 rounded overflow-auto">
+import pandas as pd
+import numpy as np
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+# Korelasyon matrisi ile yüksek korelasyonlu değişkenleri bul
+correlation_matrix = df.corr()
+high_corr_pairs = []
+for i in range(len(correlation_matrix.columns)):
+    for j in range(i):
+        if abs(correlation_matrix.iloc[i, j]) > 0.8:  # Eşik değer
+            high_corr_pairs.append((correlation_matrix.columns[i], correlation_matrix.columns[j]))
+
+# VIF değerlerini hesapla
+def calculate_vif(data):
+    vif_data = pd.DataFrame()
+    vif_data["feature"] = data.columns
+    vif_data["VIF"] = [variance_inflation_factor(data.values, i) for i in range(len(data.columns))]
+    return vif_data
+
+vif_results = calculate_vif(df)
+high_vif_features = vif_results[vif_results["VIF"] > 10]  # Eşik değer
+
+print("Yüksek korelasyonlu çiftler:", high_corr_pairs)
+print("Yüksek VIF'li değişkenler:")
+print(high_vif_features)
+
+# Çözüm: Gereksiz değişkenleri çıkar
+# df_clean = df.drop(columns=['gereksiz_degisken1', 'gereksiz_degisken2'])
+</pre>
+      </section>
+
+      <!-- NE YAPMALI? -->
+      <section class="bg-green-50 p-4 rounded-lg border-l-4 border-green-400">
+        <h3 class="font-bold text-green-800 mb-3">✅ Bulduğunuz Problemleri Nasıl Çözeceksiniz?</h3>
+
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <h4 class="font-semibold text-green-700 mb-2">🎯 Hangi Değişkeni Çıkaracaksınız?</h4>
+            <ul class="list-disc pl-5 text-green-700 space-y-1">
+              <li><strong>Domain bilgisi:</strong> Hangisi daha mantıklı?</li>
+              <li><strong>Basitlik:</strong> Hangisi daha anlaşılır?</li>
+              <li><strong>Veri kalitesi:</strong> Hangisinde daha az eksik veri var?</li>
+              <li><strong>Yorumlanabilirlik:</strong> Hangisini açıklaması daha kolay?</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-green-700 mb-2">🛠️ Pratik Çözümler:</h4>
+            <ul class="list-disc pl-5 text-green-700 space-y-1">
+              <li>Değişkenlerden birini silin</li>
+              <li>Yeni bir özellik oluşturun (ortalama, oran)</li>
+              <li>Ridge/Lasso regresyon kullanın</li>
+              <li>PCA ile boyut indirgeme yapın</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div class="mt-6 flex justify-between">
+        <a href="modul3-2.html" class="px-4 py-2 bg-cyan-600 text-white font-semibold rounded-lg hover:bg-cyan-700">←
+          Geri: 3.2</a>
+        <a href="modul3-4.html" class="px-4 py-2 bg-gray-800 text-white font-semibold rounded-lg hover:bg-black">İleri:
+          3.4 →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+        <div class="flex flex-wrap gap-3">
+          <a href="../../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+          <a href="../modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+          <a href="../modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+          <a href="../modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+          <a href="../modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+          <a href="../modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+        </div>
+        <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Yardımcı fonksiyonlar
+    function parseCSV(t) {
+      const lines = (t || '').trim().split(/\n+/);
+      const header = lines[0].split(',').map(s => s.trim());
+      const rows = lines.slice(1).map(ln => ln.split(',').map(s => s.trim()));
+      return { header, rows };
+    }
+
+    function toNumericMatrix(header, rows) {
+      const mat = rows.map(r => r.map(v => parseFloat(v)));
+      const ok = mat.every(r => r.every(x => !isNaN(x)));
+      return ok ? mat : null;
+    }
+
+    function mean(a) { return a.reduce((s, v) => s + v, 0) / a.length; }
+
+    function corr(x, y) {
+      const mx = mean(x), my = mean(y);
+      let num = 0, dx = 0, dy = 0;
+      for (let i = 0; i < x.length; i++) {
+        const a = x[i] - mx, b = y[i] - my;
+        num += a * b;
+        dx += a * a;
+        dy += b * b;
+      }
+      return num / Math.sqrt((dx || 1) * (dy || 1));
+    }
+
+    function corrMatrix(mat) {
+      const p = mat[0].length;
+      const M = Array.from({ length: p }, () => Array(p).fill(0));
+      for (let i = 0; i < p; i++) {
+        const xi = mat.map(r => r[i]);
+        for (let j = i; j < p; j++) {
+          const xj = mat.map(r => r[j]);
+          const c = corr(xi, xj);
+          M[i][j] = M[j][i] = c;
+        }
+      }
+      return M;
+    }
+
+    function drawHeat(canvasId, header, M) {
+      const c = document.getElementById(canvasId);
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const n = M.length;
+      const cellSize = Math.min(60, (c.width - 100) / n);
+      const padding = 80;
+      const startX = padding;
+      const startY = padding;
+
+      // Başlıkları çiz
+      ctx.fillStyle = '#374151';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+
+      header.forEach((h, i) => {
+        // Yatay başlıklar (üst)
+        ctx.save();
+        ctx.translate(startX + i * cellSize + cellSize / 2, startY - 10);
+        ctx.rotate(-Math.PI / 4);
+        ctx.fillText(h, 0, 0);
+        ctx.restore();
+
+        // Dikey başlıklar (sol)
+        ctx.save();
+        ctx.translate(startX - 10, startY + i * cellSize + cellSize / 2);
+        ctx.rotate(-Math.PI / 4);
+        ctx.fillText(h, 0, 0);
+        ctx.restore();
+      });
+
+      // Isı haritası hücreleri
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const r = Math.abs(M[i][j]);
+          let color;
+
+          if (r < 0.5) {
+            // Yeşil tonları (güvenli)
+            const intensity = Math.floor(200 + 55 * (r / 0.5));
+            color = `rgb(${255 - intensity}, 255, ${255 - intensity})`;
+          } else if (r < 0.8) {
+            // Sarı tonları (dikkat)
+            const intensity = Math.floor(255 * ((r - 0.5) / 0.3));
+            color = `rgb(255, 255, ${255 - intensity})`;
+          } else {
+            // Kırmızı tonları (riskli)
+            const intensity = Math.floor(255 * ((r - 0.8) / 0.2));
+            color = `rgb(255, ${255 - intensity}, ${255 - intensity})`;
+          }
+
+          ctx.fillStyle = color;
+          ctx.fillRect(startX + j * cellSize, startY + i * cellSize, cellSize, cellSize);
+
+          // Korelasyon değerini yaz
+          ctx.fillStyle = r > 0.6 ? 'white' : 'black';
+          ctx.font = '10px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            M[i][j].toFixed(2),
+            startX + j * cellSize + cellSize / 2,
+            startY + i * cellSize + cellSize / 2 + 3
+          );
+
+          // Hücre etrafına border
+          ctx.strokeStyle = '#e5e7eb';
+          ctx.strokeRect(startX + j * cellSize, startY + i * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    // Ana analiz fonksiyonu
+    function analyze() {
+      const csv = document.getElementById('fsCsv').value;
+      const corrT = parseFloat(document.getElementById('corrThr').value || '0.85');
+      const r2Thr = parseFloat(document.getElementById('r2Thr').value || '0.9');
+      let data = parseCSV(csv);
+      let header = data.header;
+      let rows = data.rows;
+      const mat = toNumericMatrix(header, rows);
+
+      if (!mat) {
+        alert('❌ Sadece sayısal sütunlarla çalışabiliriz. Lütfen verinizi kontrol edin.');
+        return;
+      }
+
+      const M = corrMatrix(mat);
+      drawHeat('heat', header, M);
+
+      const sugg = [];
+      const vifLines = [];
+
+      // Yüksek korelasyon analizi
+      for (let i = 0; i < header.length; i++) {
+        for (let j = i + 1; j < header.length; j++) {
+          const r = Math.abs(M[i][j]);
+          if (r >= corrT) {
+            const direction = M[i][j] > 0 ? 'pozitif' : 'negatif';
+            sugg.push(`🔴 <strong>${header[i]}</strong> ve <strong>${header[j]}</strong> arasında YÜKSEK ${direction} korelasyon var (r=${M[i][j].toFixed(2)}). Bu değişkenlerden BİRİNİ çıkarmalısınız.`);
+          } else if (r >= 0.7) {
+            sugg.push(`🟡 <strong>${header[i]}</strong> ve <strong>${header[j]}</strong> arasında ORTA korelasyon var (r=${M[i][j].toFixed(2)}). Takip etmeyi düşünün.`);
+          }
+        }
+      }
+
+      // VIF analizi
+      for (let i = 0; i < header.length; i++) {
+        let maxr = 0, who = '-';
+        for (let j = 0; j < header.length; j++) {
+          if (i !== j && Math.abs(M[i][j]) > maxr) {
+            maxr = Math.abs(M[i][j]);
+            who = header[j];
+          }
+        }
+        const R2 = maxr * maxr;
+        const approxVIF = 1 / (1 - Math.min(R2, 0.9999));
+
+        if (R2 >= r2Thr) {
+          sugg.push(`⚠️ <strong>${header[i]}</strong> neredeyse <strong>${who}</strong> ile aynı bilgiyi taşıyor (R²≈${R2.toFixed(2)}). Çıkarmayı veya düzenlileştirme kullanmayı düşünün.`);
+        }
+
+        let vifStatus = '✅';
+        if (approxVIF > 10) vifStatus = '🔴';
+        else if (approxVIF > 5) vifStatus = '🟡';
+
+        vifLines.push(`${vifStatus} ${header[i]}: en yakın ${who}, |r|=${maxr.toFixed(3)}, R²≈${R2.toFixed(3)}, VIF≈${approxVIF.toFixed(2)}`);
+      }
+
+      // Sonuçları göster
+      if (sugg.length > 0) {
+        document.getElementById('fsSuggest').innerHTML =
+          '<div class="p-3 bg-amber-50 rounded-lg border border-amber-200 mb-3"><strong>📋 Analiz Sonuçları:</strong> Aşağıdaki problemleri dikkate alın</div>' +
+          '<ul class="list-disc pl-5 space-y-2">' + sugg.map(s => `<li class="text-sm">${s}</li>`).join('') + '</ul>';
+      } else {
+        document.getElementById('fsSuggest').innerHTML =
+          '<div class="p-4 bg-green-50 rounded-lg border border-green-200 text-center">' +
+          '🎉 <strong>Harika!</strong> Yüksek korelasyonlu değişken veya VIF problemi bulunamadı. Veri setiniz temiz görünüyor.</div>';
+      }
+
+      document.getElementById('vifList').textContent = vifLines.join('\n');
+    }
+
+    // Doğrusal bağımlılık demo
+    function linAdd() {
+      const name = document.getElementById('linNew').value.trim() || 'yeni_sütun';
+      const a = parseFloat(document.getElementById('linA').value || '1');
+      const b = parseFloat(document.getElementById('linB').value || '0');
+      const ta = document.getElementById('fsCsv');
+      const lines = ta.value.trim().split(/\n+/);
+      const header = lines[0].split(',');
+
+      if (header.includes(name)) {
+        alert('❌ Bu isimde bir sütun zaten var! Lütfen farklı bir isim seçin.');
+        return;
+      }
+
+      const rows = lines.slice(1).map(ln => ln.split(',').map(s => s.trim()));
+      const idxRef = header.indexOf('metrekare') >= 0 ? header.indexOf('metrekare') : 0;
+      const newHeader = header.concat([name]);
+      const newRows = rows.map(r => {
+        const base = parseFloat(r[idxRef] || '0');
+        const val = a * base + b;
+        return r.concat(String(val));
+      });
+
+      ta.value = newHeader.join(',') + '\n' + newRows.map(r => r.join(',')).join('\n');
+      analyze();
+    }
+
+    // Event listener'lar
+    document.getElementById('fsRun').addEventListener('click', analyze);
+    document.getElementById('linAdd').addEventListener('click', linAdd);
+
+    // Sayfa yüklendiğinde otomatik analiz
+    window.addEventListener('load', analyze);
+  </script>
+</body>
+
+</html>

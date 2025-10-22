@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.4: Özellik Dönüşümleri (log / sqrt / Box-Cox)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .code {
+      background: #0b1021;
+      color: #e5e7eb;
+      border-radius: .5rem;
+      padding: 1rem;
+      overflow: auto
+    }
+
+    .badge {
+      font-size: .75rem;
+      padding: .15rem .5rem;
+      border-radius: .5rem
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #06b6d4, #9333ea);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #06b6d4, #9333ea);
+      color: white;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #9333ea);
+      border-radius: 3px;
+    }
+
+    .transform-card {
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .transform-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      border-color: #c7d2fe;
+    }
+
+    .real-world-example {
+      border-left: 4px solid #10b981;
+      background: #f0fdf4;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-violet-700 hover:text-violet-900" href="modul3.html">← Modül 3</a>
+      </h1>
+      <div class="flex items-center gap-4">
+        <span class="text-lg font-bold text-gray-800">3.4. Özellik Dönüşümleri</span>
+        <div class="flex items-center gap-2">
+          <div class="text-sm text-gray-500">Modül İlerlemesi</div>
+          <div class="w-32 bg-gray-200 rounded-full h-2">
+            <div class="bg-violet-600 h-2 rounded-full" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-violet-600 space-y-8">
+      <!-- Başlık ve Açıklama -->
+      <div class="text-center space-y-4">
+        <h2 class="text-3xl font-extrabold title-grad">Dağılımı İyileştir, Modeli Rahatlat</h2>
+        <p class="text-gray-600 max-w-3xl mx-auto">Makine öğrenimi modelleri genellikle "normal dağılıma yakın"
+          verilerle daha iyi çalışır. Özellik dönüşümleri, çarpık verileri düzeltip model performansını artırmanın en
+          basit yollarından biridir.</p>
+      </div>
+
+      <!-- NEDEN ÖNEMLİ? -->
+      <div class="p-6 real-world-example rounded-lg">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" viewBox="0 0 20 20"
+            fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+              clip-rule="evenodd" />
+          </svg>
+          NEDEN ÖZELLİK DÖNÜŞÜMÜ YAPARIZ?
+        </h3>
+        <div class="grid md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">🚨 PROBLEM: Çarpık Veriler</h4>
+            <ul class="list-disc pl-5 text-gray-600 space-y-1">
+              <li><strong>Gelir dağılımı</strong> gibi düşün: Çoğu insan az, çok azı çok kazanıyor</li>
+              <li><strong>Ev fiyatları:</strong> Çoğu ev 500K-2M, ama 10M'luk saraylar da var</li>
+              <li>Bu uç değerler (outlier) modelleri yanıltıyor</li>
+              <li>Lineer modeller "normal dağılım" bekliyor</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">✅ ÇÖZÜM: Dönüşümler</h4>
+            <ul class="list-disc pl-5 text-gray-600 space-y-1">
+              <li><strong>Log:</strong> Büyük sayıları küçült, küçükleri büyüt</li>
+              <li><strong>Sqrt:</strong> Hafif çarpıklıkları düzelt</li>
+              <li><strong>Box-Cox:</strong> Akıllıca otomatik ayar</li>
+              <li><strong>Sonuç:</strong> Model daha iyi öğrenir, tahminler daha doğru olur!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- GERÇEK HAYAT ÖRNEKLERİ -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🏠 GERÇEK HAYAT ÖRNEKLERİ</h3>
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div class="p-4 bg-blue-50 rounded-lg">
+            <h4 class="font-bold text-blue-700 mb-2">💰 GELİR VERİSİ</h4>
+            <p class="text-gray-600">[20K, 25K, 30K, 35K, <strong>1.000K</strong>] → Log sonrası daha dengeli!</p>
+          </div>
+          <div class="p-4 bg-green-50 rounded-lg">
+            <h4 class="font-bold text-green-700 mb-2">🏡 EV FİYATLARI</h4>
+            <p class="text-gray-600">[500K, 750K, 1.2M, <strong>15M</strong>] → Sqrt ile uç değer yumuşar</p>
+          </div>
+          <div class="p-4 bg-purple-50 rounded-lg">
+            <h4 class="font-bold text-purple-700 mb-2">📊 WEB TRAFİĞİ</h4>
+            <p class="text-gray-600">[100, 150, 200, <strong>1.000.000</strong>] → Box-Cox ile normalize</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dönüşüm Türleri -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-6 card transform-card">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z"
+                  clip-rule="evenodd" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">Log Dönüşümü</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-4"><strong>Ne zaman?:</strong> Gelir, fiyat, nüfus gibi sağa çarpık
+            verilerde</p>
+          <p class="text-gray-600 text-sm mb-4"><strong>Formül:</strong> log(x) veya log(x+1) [sıfır varsa]</p>
+          <div class="text-xs text-gray-500 font-medium">📈 Örnek: 1.000.000 → log(1.000.000) = 13.8</div>
+        </div>
+
+        <div class="p-6 card transform-card">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-600" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z"
+                  clip-rule="evenodd" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">Karekök Dönüşümü</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-4"><strong>Ne zaman?:</strong> Orta derecede çarpıklık, sayım verileri</p>
+          <p class="text-gray-600 text-sm mb-4"><strong>Formül:</strong> √x (karekök x)</p>
+          <div class="text-xs text-gray-500 font-medium">📊 Örnek: 10.000 → √10.000 = 100</div>
+        </div>
+
+        <div class="p-6 card transform-card">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-purple-600" viewBox="0 0 20 20"
+                fill="currentColor">
+                <path fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z"
+                  clip-rule="evenodd" />
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">Box-Cox Dönüşümü</h3>
+          </div>
+          <p class="text-gray-600 text-sm mb-4"><strong>Ne zaman?:</strong> En iyi dönüşümü bilmiyorsan, otomatik ayar
+          </p>
+          <p class="text-gray-600 text-sm mb-4"><strong>Formül:</strong> (x^λ - 1)/λ [λ=0 ise log(x)]</p>
+          <div class="text-xs text-gray-500 font-medium">🤖 Örnek: λ=0.5 için (√x - 1)/0.5</div>
+        </div>
+      </div>
+
+      <!-- PRATİK KURALLAR -->
+      <div class="p-6 bg-yellow-50 rounded-lg border border-yellow-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 PRATİK KURALLAR</h3>
+        <div class="grid md:grid-cols-2 gap-6 text-sm">
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">✅ YAPILACAKLAR</h4>
+            <ul class="list-disc pl-5 text-gray-600 space-y-1">
+              <li><strong>Sağa çarpıksa → Log</strong> (pozitif değerler)</li>
+              <li><strong>Hafif çarpıksa → Sqrt</strong> (sayım verileri)</li>
+              <li><strong>Emin değilsen → Box-Cox</strong> (en iyi λ'yı bul)</li>
+              <li><strong>Daima kontrol et:</strong> Dönüşüm öncesi/sonrası histogram</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">❌ YAPILMAYACAKLAR</h4>
+            <ul class="list-disc pl-5 text-gray-600 space-y-1">
+              <li><strong>Negatiflerle log alma</strong> → log(x+min+1) kullan</li>
+              <li><strong>Aşırı dönüşüm</strong> → Veriyi tanıyamaz hale getirme</li>
+              <li><strong>Test verisini unutma</strong> → Aynı dönüşümü uygula</li>
+              <li><strong>Anlamsız dönüşüm</strong> → Yorumlanabilir olmalı</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etkileşimli Demo -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🔬 KENDİ DENEYİNİZİ YAPIN</h3>
+        <p class="text-gray-600 mb-6">Aşağıdaki gerçek hayat örneklerini deneyin veya kendi verinizi girin:</p>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button class="example-btn px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200" data-example="gelir">💰
+            Gelir Verisi</button>
+          <button class="example-btn px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200" data-example="ev">🏠 Ev
+            Fiyatları</button>
+          <button class="example-btn px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200" data-example="trafik">📊
+            Web Trafiği</button>
+          <button class="example-btn px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200" data-example="musteri">👥
+            Müşteri Harcamaları</button>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+          <!-- Giriş ve Kontroller -->
+          <div class="space-y-6">
+            <div>
+              <h4 class="font-bold text-gray-800 mb-2">A) Sayı Dizisi</h4>
+              <textarea id="trVals"
+                class="w-full h-40 p-3 border rounded mono text-xs bg-gray-50">30000, 45000, 52000, 38000, 28000, 2500000, 55000, 42000, 35000, 48000</textarea>
+              <div class="text-xs text-gray-500 mt-1">Virgül, noktalı virgül veya boşlukla ayrılmış sayılar girin</div>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-gray-800 mb-2">Dönüşüm Yöntemi</h4>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <label class="inline-flex items-center gap-2 p-3 border rounded cursor-pointer hover:bg-gray-50">
+                  <input type="radio" name="tmethod" value="log" checked class="text-violet-600">
+                  <span>Log (log1p güvenli)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 p-3 border rounded cursor-pointer hover:bg-gray-50">
+                  <input type="radio" name="tmethod" value="sqrt" class="text-violet-600">
+                  <span>Karekök (sqrt)</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-gray-800 mb-2">Box-Cox Ayarları</h4>
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <label class="inline-flex items-center gap-2 p-3 border rounded cursor-pointer hover:bg-gray-50">
+                  <input type="radio" name="box" value="off" checked class="text-violet-600">
+                  <span>Box-Cox kapalı</span>
+                </label>
+                <div class="p-3 border rounded">
+                  <div class="flex items-center gap-2 mb-2">
+                    <input type="radio" name="box" value="on" class="text-violet-600">
+                    <span>Box-Cox λ:</span>
+                  </div>
+                  <input id="bcLam" type="range" min="-2" max="2" step="0.1" value="0.0" class="w-full">
+                  <div class="flex justify-between text-xs text-gray-500">
+                    <span>-2</span>
+                    <span id="lambdaValue">0.0</span>
+                    <span>2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input id="shiftPos" type="checkbox" class="rounded text-violet-600">
+              <label for="shiftPos" class="text-sm">Negatif/sıfırlar için otomatik kaydır</label>
+            </div>
+
+            <button id="trRun" class="w-full btn-primary py-3">Dönüştür ve Görselleştir</button>
+          </div>
+
+          <!-- Sonuçlar ve Görselleştirme -->
+          <div class="space-y-6">
+            <div>
+              <h4 class="font-bold text-gray-800 mb-2">B) Önce / Sonra Karşılaştırması</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="text-center">
+                  <h5 class="font-semibold text-gray-700 mb-2">Önce</h5>
+                  <canvas id="histBefore" width="300" height="200"></canvas>
+                </div>
+                <div class="text-center">
+                  <h5 class="font-semibold text-gray-700 mb-2">Sonra</h5>
+                  <canvas id="histAfter" width="300" height="200"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 rounded-lg">
+              <h4 class="font-bold text-gray-800 mb-2">📊 İstatistikler</h4>
+              <div class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div class="text-gray-600">Ortalama / Standart Sapma:</div>
+                  <div class="font-medium" id="tStats">–</div>
+                </div>
+                <div>
+                  <div class="text-gray-600">Min / Max:</div>
+                  <div class="font-medium" id="tMinMax">–</div>
+                </div>
+                <div>
+                  <div class="text-gray-600">Çarpıklık (skew):</div>
+                  <div class="font-medium" id="tSkew">–</div>
+                </div>
+                <div>
+                  <div class="text-gray-600">Değişim Katsayısı:</div>
+                  <div class="font-medium" id="tCV">–</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kod Örnekleri -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🐍 PRATİK PYTHON KODLARI</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">Basit Uygulama</h4>
+            <pre class="code text-xs"><code>import numpy as np
+import pandas as pd
+
+# Örnek veri - gelir dağılımı
+gelirler = [30000, 45000, 52000, 2500000]
+
+# 1. Log dönüşümü (en yaygın)
+log_gelir = np.log1p(gelirler)  # log(x+1)
+print("Log dönüşümü:", log_gelir)
+
+# 2. Karekök dönüşümü  
+sqrt_gelir = np.sqrt(gelirler)
+print("Karekök:", sqrt_gelir)
+
+# 3. Manuel Box-Cox (λ=0.5)
+lambda_val = 0.5
+bc_gelir = (np.power(gelirler, lambda_val) - 1) / lambda_val
+print("Box-Cox:", bc_gelir)</code></pre>
+          </div>
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">Sklearn ile Profesyonel</h4>
+            <pre class="code text-xs"><code>from sklearn.preprocessing import PowerTransformer
+from sklearn.pipeline import Pipeline
+import pandas as pd
+
+# DataFrame örneği
+df = pd.DataFrame({
+    'gelir': [30000, 45000, 52000, 2500000],
+    'yas': [25, 30, 35, 40]
+})
+
+# Box-Cox transformer (otomatik en iyi lambda)
+bc = PowerTransformer(method='box-cox')
+
+# Sadece gelir sütununa uygula
+df['gelir_boxcox'] = bc.fit_transform(df[['gelir']])
+
+print("Dönüşüm öncesi çarpıklık:", df['gelir'].skew())
+print("Dönüşüm sonrası çarpıklık:", df['gelir_boxcox'].skew())
+
+# Pipeline ile kullanım
+pipe = Pipeline([
+    ('transform', PowerTransformer()),
+    ('model', YourRegressionModel())
+])</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modül Tamamlandı -->
+      <div class="p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200 text-center">
+        <div
+          class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Modül 3 Tamamlandı!</h3>
+        <p class="text-gray-600 max-w-2xl mx-auto mb-6">Artık çarpık verileri düzeltmek için doğru dönüşümü seçebilir ve
+          model performansınızı önemli ölçüde artırabilirsiniz!</p>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+          <a href="modul3-3.html" class="btn-secondary py-3 px-6 inline-flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd"
+                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                clip-rule="evenodd" />
+            </svg>
+            Önceki Konuya Dön
+          </a>
+          <a href="../modul-4/modul4.html" class="btn-primary py-3 px-6 inline-flex items-center justify-center">
+            Sonraki Modüle Geç
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd"
+                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                clip-rule="evenodd" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+        <div class="flex flex-wrap gap-3">
+          <a href="../../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+          <a href="../modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+          <a href="../modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+          <a href="../modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+          <a href="../modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+          <a href="../modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+        </div>
+        <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Örnek veri setleri
+    const examples = {
+      gelir: "30000, 45000, 52000, 38000, 28000, 2500000, 55000, 42000, 35000, 48000",
+      ev: "500000, 750000, 850000, 1200000, 950000, 15000000, 680000, 820000, 1100000, 720000",
+      trafik: "150, 280, 320, 190, 210, 5000000, 180, 250, 300, 220",
+      musteri: "120, 85, 150, 95, 110, 5000, 130, 90, 140, 100"
+    };
+
+    // Örnek butonları
+    document.querySelectorAll('.example-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const exampleType = this.getAttribute('data-example');
+        document.getElementById('trVals').value = examples[exampleType];
+        runTransform();
+      });
+    });
+
+    // Mevcut kodun devamı...
+    let beforeChart, afterChart;
+
+    function parseNums(t) {
+      return (t || '').split(/[,;\s]+/).map(s => +s).filter(v => !isNaN(v));
+    }
+
+    function mean(a) {
+      return a.reduce((s, v) => s + v, 0) / a.length;
+    }
+
+    function std(a) {
+      const m = mean(a);
+      return Math.sqrt(mean(a.map(v => (v - m) * (v - m))));
+    }
+
+    function skewness(a) {
+      const m = mean(a), s = std(a) || 1;
+      const m3 = mean(a.map(v => Math.pow(v - m, 3)));
+      return (m3 / Math.pow(s, 3));
+    }
+
+    function coefficientOfVariation(a) {
+      const m = mean(a);
+      const s = std(a);
+      return (s / m) * 100;
+    }
+
+    function createChart(canvasId, data, label, color) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+
+      if (canvasId === 'histBefore' && beforeChart) {
+        beforeChart.destroy();
+      } else if (canvasId === 'histAfter' && afterChart) {
+        afterChart.destroy();
+      }
+
+      return new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map((_, i) => i + 1),
+          datasets: [{
+            label: label,
+            data: data,
+            backgroundColor: color,
+            borderColor: color.replace('0.7', '1'),
+            borderWidth: 1,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return `Değer: ${context.parsed.y.toFixed(2)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function runTransform() {
+      let vals = parseNums(document.getElementById('trVals').value);
+      if (vals.length === 0) {
+        alert('Lütfen geçerli sayılar girin!');
+        return;
+      }
+
+      const method = document.querySelector('input[name="tmethod"]:checked').value;
+      const boxNodes = document.querySelectorAll('input[name="box"]');
+      let bcMode = 'off';
+      for (const n of boxNodes) if (n.checked) bcMode = n.value;
+
+      const lam = parseFloat(document.getElementById('bcLam').value || '0');
+      const shift = document.getElementById('shiftPos').checked;
+
+      const minv = Math.min(...vals);
+      if (shift && minv <= 0) {
+        vals = vals.map(v => v - minv + 1e-6);
+      }
+
+      const before = vals.slice();
+      let after = vals.slice();
+
+      if (bcMode !== 'off') {
+        after = after.map(v => lam === 0 ? Math.log(v) : (Math.pow(v, lam) - 1) / lam);
+      } else if (method === 'log') {
+        after = after.map(v => Math.log1p(Math.max(v, 0)));
+      } else {
+        after = after.map(v => Math.sqrt(Math.max(v, 0)));
+      }
+
+      beforeChart = createChart('histBefore', before, 'Önce', 'rgba(99, 102, 241, 0.7)');
+      afterChart = createChart('histAfter', after, 'Sonra', 'rgba(139, 92, 246, 0.7)');
+
+      const m = mean(after), s = std(after), mn = Math.min(...after), mx = Math.max(...after), sk = skewness(after), cv = coefficientOfVariation(after);
+      document.getElementById('tStats').textContent = m.toFixed(3) + ' / ' + s.toFixed(3);
+      document.getElementById('tMinMax').textContent = mn.toFixed(3) + ' / ' + mx.toFixed(3);
+      document.getElementById('tSkew').textContent = sk.toFixed(3);
+      document.getElementById('tCV').textContent = cv.toFixed(2) + '%';
+    }
+
+    document.getElementById('bcLam').addEventListener('input', function () {
+      document.getElementById('lambdaValue').textContent = this.value;
+    });
+
+    document.getElementById('trRun').addEventListener('click', runTransform);
+
+    window.addEventListener('DOMContentLoaded', function () {
+      runTransform();
+    });
+  </script>
+</body>
+
+</html>

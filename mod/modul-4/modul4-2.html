@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.2: Eğitim & Doğrulama - Train/Val/Test Ayrımı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: white;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .code {
+      background: #0b1021;
+      color: #e5e7eb;
+      border-radius: .5rem;
+      padding: 1rem;
+      overflow: auto
+    }
+
+    .split-visual {
+      background: linear-gradient(90deg, #3b82f6 60%, #10b981 20%, #ef4444 20%);
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-gray-700 hover:text-black" href="modul4.html">← Modül 4</a>
+      </h1>
+      <nav class="hidden md:flex items-center gap-2">
+        <span class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded">4.2</span>
+        <span class="text-lg font-bold text-gray-800">Eğitim & Doğrulama</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-blue-600 space-y-8">
+      <!-- Başlık -->
+      <div class="text-center space-y-4">
+        <h2 class="text-3xl font-extrabold title-grad">Eğitim & Doğrulama: Modelin Gerçek Sınavı</h2>
+        <p class="text-gray-600 max-w-3xl mx-auto">Modelinizin gerçek dünyada ne kadar iyi çalışacağını test etmek için
+          doğru veri ayrımını öğrenin. Train/Validation/Test üçlüsü ve Cross-Validation'ın gücünü keşfedin.</p>
+      </div>
+
+      <!-- Hızlı Özet -->
+      <div class="p-6 bg-gradient-to-r from-blue-50 to-green-50 rounded-2xl border border-blue-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-3">⚡ Hızlı Özet: Neden Ayrım Yapıyoruz?</h3>
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-blue-600 font-bold">Eğitim Seti</div>
+            <div class="text-gray-500">Modeli öğretmek için</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-green-600 font-bold">Doğrulama Seti</div>
+            <div class="text-gray-500">Hiperparametre ayarı için</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-red-600 font-bold">Test Seti</div>
+            <div class="text-gray-500">Final performans için</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Temel Kavramlar -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-6 bg-white rounded-lg border border-blue-200">
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 mb-2">Eğitim Seti (Train)</h3>
+          <p class="text-sm text-gray-600">Modelin öğrendiği veri. %60-70'lik kısım. Model burada "ders çalışır".</p>
+        </div>
+
+        <div class="p-6 bg-white rounded-lg border border-green-200">
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 mb-2">Doğrulama Seti (Validation)</h3>
+          <p class="text-sm text-gray-600">Model ayarlarını test ettiğimiz veri. %15-20'lik kısım. "Ara sınav" gibi.</p>
+        </div>
+
+        <div class="p-6 bg-white rounded-lg border border-red-200">
+          <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-gray-800 mb-2">Test Seti (Test)</h3>
+          <p class="text-sm text-gray-600">Final performansı ölçtüğümüz veri. %15-20'lik kısım. "Final sınavı" gibi.</p>
+        </div>
+      </div>
+
+      <!-- Görsel Ayrım Demo -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">📊 Veri Ayrımı Görselleştirmesi</h3>
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <div class="bg-white border rounded-lg p-4">
+              <div class="split-visual h-8 rounded-lg mb-4 relative">
+                <div class="absolute inset-0 flex items-center justify-between px-4 text-white font-semibold text-sm">
+                  <span>EĞİTİM (%60)</span>
+                  <span>DOĞRULAMA (%20)</span>
+                  <span>TEST (%20)</span>
+                </div>
+              </div>
+              <canvas id="splitDemo" width="500" height="300" class="w-full rounded-lg border border-gray-200"></canvas>
+            </div>
+            <div class="mt-4 flex gap-2 justify-center">
+              <button onclick="changeSplit(60,20,20)"
+                class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm hover:bg-blue-200">
+                60/20/20
+              </button>
+              <button onclick="changeSplit(70,15,15)"
+                class="px-4 py-2 bg-green-100 text-green-700 rounded-lg text-sm hover:bg-green-200">
+                70/15/15
+              </button>
+              <button onclick="changeSplit(80,10,10)"
+                class="px-4 py-2 bg-purple-100 text-purple-700 rounded-lg text-sm hover:bg-purple-200">
+                80/10/10
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="p-4 bg-blue-50 rounded-lg">
+              <h4 class="font-bold text-blue-800 mb-2">🎯 Neden Bu Ayrım?</h4>
+              <p class="text-sm text-blue-700">
+                <strong>Veri sızıntısını önlemek</strong> için! Model test verisini görmemeli,
+                yoksa "kopya çekmiş" gibi olur ve gerçek performansını ölçemeyiz.
+              </p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-bold text-green-800 mb-2">📈 Cross-Validation (Çapraz Doğrulama)</h4>
+              <p class="text-sm text-green-700">
+                Tüm veriyi daha verimli kullanmak için. Veriyi parçalara böler, her parçayı test için kullanırız.
+                Daha güvenilir performans tahmini sağlar.
+              </p>
+            </div>
+            <div class="p-4 bg-red-50 rounded-lg">
+              <h4 class="font-bold text-red-800 mb-2">💡 Kritik Kural</h4>
+              <ul class="text-sm text-red-700 list-disc list-inside space-y-1">
+                <li>Test setine <strong>asla bakma</strong></li>
+                <li>Hiperparametre ayarı için validation seti kullan</li>
+                <li>Final modeli tüm train + validation ile eğit</li>
+                <li>Test seti sadece final değerlendirme için</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Train/Val/Test Ayrımı -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🔧 Train/Validation/Test Ayrımı</h3>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">Manuel Ayrım (train_test_split)</h4>
+            <pre class="code text-xs"><code>from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+# Önce Train/Test ayrımı
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Sonra Train'i Train/Validation'a ayır
+X_train, X_val, y_train, y_val = train_test_split(
+    X_train, y_train, test_size=0.25, random_state=42  # 0.25 * 0.8 = 0.2
+)
+
+# Modeli eğit
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# Validation'da değerlendir
+val_pred = model.predict(X_val)
+val_score = mean_squared_error(y_val, val_pred)
+print(f"Validation MSE: {val_score:.2f}")
+
+# Hiperparametre ayarı yap...
+
+# Final modeli tüm train + validation ile eğit
+X_train_full = np.vstack([X_train, X_val])
+y_train_full = np.concatenate([y_train, y_val])
+final_model = LinearRegression()
+final_model.fit(X_train_full, y_train_full)
+
+# Test setinde final değerlendirme
+test_pred = final_model.predict(X_test)
+test_score = mean_squared_error(y_test, test_pred)
+print(f"Test MSE: {test_score:.2f}")</code></pre>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-gray-700 mb-2">Cross-Validation ile</h4>
+            <pre class="code text-xs"><code>from sklearn.model_selection import cross_val_score, GridSearchCV
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.pipeline import Pipeline
+
+# Pipeline oluştur
+pipeline = Pipeline([
+    ('scaler', StandardScaler()),
+    ('model', RandomForestRegressor(random_state=42))
+])
+
+# Hiperparametre grid'i
+param_grid = {
+    'model__n_estimators': [100, 200],
+    'model__max_depth': [None, 10, 20]
+}
+
+# GridSearchCV ile hem CV hem hiperparametre optimizasyonu
+grid_search = GridSearchCV(
+    pipeline, 
+    param_grid, 
+    cv=5,  # 5-fold cross-validation
+    scoring='neg_mean_squared_error',
+    n_jobs=-1
+)
+
+# Sadece train setinde eğit
+grid_search.fit(X_train, y_train)
+
+# En iyi parametreler ve skor
+print("En iyi parametreler:", grid_search.best_params_)
+print("En iyi CV skoru:", -grid_search.best_score_)
+
+# Test setinde final değerlendirme
+best_model = grid_search.best_estimator_
+test_score = best_model.score(X_test, y_test)
+print(f"Test R²: {test_score:.3f}")</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cross-Validation Görselleştirme -->
+      <div class="p-6 bg-green-50 rounded-lg border border-green-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🔄 Cross-Validation Nasıl Çalışır?</h3>
+        <div class="grid md:grid-cols-2 gap-6 items-center">
+          <div>
+            <div class="bg-white p-4 rounded-lg border">
+              <canvas id="cvDemo" width="400" height="300" class="w-full"></canvas>
+            </div>
+            <div class="mt-4 text-center">
+              <button onclick="nextFold()"
+                class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700">
+                Sonraki Fold →
+              </button>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-bold text-green-800 mb-2">5-Fold Cross Validation</h4>
+            <p class="text-sm text-green-700 mb-4">
+              Veriyi 5 eşit parçaya böleriz. Her seferinde 4'ü ile eğitip 1'i ile test ederiz.
+              Bu işlemi 5 kez tekrarlayıp ortalamasını alırız.
+            </p>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span>Fold 1 Performans:</span>
+                <span id="fold1" class="font-mono">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Fold 2 Performans:</span>
+                <span id="fold2" class="font-mono">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Fold 3 Performans:</span>
+                <span id="fold3" class="font-mono">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Fold 4 Performans:</span>
+                <span id="fold4" class="font-mono">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Fold 5 Performans:</span>
+                <span id="fold5" class="font-mono">-</span>
+              </div>
+              <div class="flex justify-between border-t pt-2">
+                <span class="font-bold">Ortalama:</span>
+                <span id="cvMean" class="font-mono font-bold">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pratik Senaryolar -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="p-6 card border border-gray-200">
+          <h3 class="text-xl font-bold text-gray-800 mb-4">🏠 Gerçek Hayat Senaryoları</h3>
+          <div class="space-y-4">
+            <div class="p-4 bg-blue-50 rounded-lg">
+              <h4 class="font-semibold text-blue-800 mb-2">Küçük Veri Seti (&lt;1,000 satır)</h4>
+              <p class="text-sm text-blue-700">
+                <strong>60/20/20 ayrımı</strong> veya <strong>5-fold CV</strong> kullanın.
+                Cross-validation daha güvenilir sonuç verir.
+              </p>
+            </div>
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-semibold text-green-800 mb-2">Orta Büyüklükte Veri (1,000-10,000 satır)</h4>
+              <p class="text-sm text-green-700">
+                <strong>70/15/15 ayrımı</strong> idealdir. Hem yeterli eğitim verisi hem de güvenilir test sonuçları.
+              </p>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-lg">
+              <h4 class="font-semibold text-purple-800 mb-2">Büyük Veri Seti (&gt;10,000 satır)</h4>
+              <p class="text-sm text-purple-700">
+                <strong>80/10/10 ayrımı</strong> yeterlidir. Çok fazla test verisine ihtiyaç yok.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 card border border-gray-200">
+          <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 En İyi Uygulamalar</h3>
+          <div class="space-y-3 text-sm">
+            <div class="flex items-start gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+              <span><strong>Random State Sabit Tutun:</strong> Sonuçların tekrarlanabilir olması için</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+              <span><strong>Stratified Split:</strong> Sınıflandırma problemlerinde sınıf dağılımını koruyun</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+              <span><strong>Zaman Serileri:</strong> TimeSeriesSplit kullanın, rastgele bölmeyin</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+              <span><strong>Pipeline Kullanın:</strong> Veri sızıntısını önlemek için</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+              <span><strong>Çok Fazla CV Fold'u:</strong> 10'dan fazla fold gereksiz hesaplama yükü getirir</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Özet -->
+      <div class="p-6 bg-gradient-to-r from-blue-50 to-green-50 rounded-2xl border border-blue-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-3">✅ ÖĞRENDİKLERİMİZ</h3>
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Train/Validation/Test ayrımı şarttır</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Cross-validation daha güvenilir sonuç verir</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Test setine asla bakılmaz</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Pipeline kullanımı veri sızıntısını önler</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Veri büyüklüğüne göre ayrım oranı değişir</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span>Random state sabit tutulmalıdır</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasyon -->
+      <div class="flex justify-between pt-6 border-t border-gray-200">
+        <a href="modul4-1.html"
+          class="px-4 py-2 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center">
+          ← 4.1 OLS Temelleri
+        </a>
+        <a href="modul4-3.html"
+          class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 inline-flex items-center">
+          Sonraki: 4.3 Ridge & Lasso →
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+        <div class="flex flex-wrap gap-3">
+          <a href="../../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+          <a href="../modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+          <a href="../modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+          <a href="../modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+          <a href="../modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+          <a href="../modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+        </div>
+        <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Veri Ayrımı Demo
+    const splitCanvas = document.getElementById('splitDemo');
+    const splitCtx = splitCanvas.getContext('2d');
+
+    let trainRatio = 60;
+    let valRatio = 20;
+    let testRatio = 20;
+
+    function drawSplitDemo() {
+      splitCtx.clearRect(0, 0, splitCanvas.width, splitCanvas.height);
+
+      // Arka plan
+      splitCtx.fillStyle = '#f8fafc';
+      splitCtx.fillRect(0, 0, splitCanvas.width, splitCanvas.height);
+
+      const totalWidth = splitCanvas.width - 100;
+      const trainWidth = (trainRatio / 100) * totalWidth;
+      const valWidth = (valRatio / 100) * totalWidth;
+      const testWidth = (testRatio / 100) * totalWidth;
+
+      const startX = 50;
+      const height = 200;
+
+      // Train bölümü
+      splitCtx.fillStyle = '#3b82f6';
+      splitCtx.fillRect(startX, 50, trainWidth, height);
+      splitCtx.fillStyle = '#fff';
+      splitCtx.font = '16px Arial';
+      splitCtx.textAlign = 'center';
+      splitCtx.fillText('EĞİTİM', startX + trainWidth / 2, 50 + height / 2);
+      splitCtx.fillText(`${trainRatio}%`, startX + trainWidth / 2, 50 + height / 2 + 20);
+
+      // Validation bölümü
+      splitCtx.fillStyle = '#10b981';
+      splitCtx.fillRect(startX + trainWidth, 50, valWidth, height);
+      splitCtx.fillStyle = '#fff';
+      splitCtx.fillText('DOĞRULAMA', startX + trainWidth + valWidth / 2, 50 + height / 2);
+      splitCtx.fillText(`${valRatio}%`, startX + trainWidth + valWidth / 2, 50 + height / 2 + 20);
+
+      // Test bölümü
+      splitCtx.fillStyle = '#ef4444';
+      splitCtx.fillRect(startX + trainWidth + valWidth, 50, testWidth, height);
+      splitCtx.fillStyle = '#fff';
+      splitCtx.fillText('TEST', startX + trainWidth + valWidth + testWidth / 2, 50 + height / 2);
+      splitCtx.fillText(`${testRatio}%`, startX + trainWidth + valWidth + testWidth / 2, 50 + height / 2 + 20);
+    }
+
+    function changeSplit(train, val, test) {
+      trainRatio = train;
+      valRatio = val;
+      testRatio = test;
+      drawSplitDemo();
+    }
+
+    // Cross-Validation Demo
+    const cvCanvas = document.getElementById('cvDemo');
+    const cvCtx = cvCanvas.getContext('2d');
+
+    let currentFold = 0;
+    const foldScores = [0.85, 0.82, 0.88, 0.79, 0.86];
+
+    function drawCVDemo() {
+      cvCtx.clearRect(0, 0, cvCanvas.width, cvCanvas.height);
+
+      // Arka plan
+      cvCtx.fillStyle = '#f8fafc';
+      cvCtx.fillRect(0, 0, cvCanvas.width, cvCanvas.height);
+
+      const foldWidth = (cvCanvas.width - 100) / 5;
+
+      for (let i = 0; i < 5; i++) {
+        const x = 50 + i * foldWidth;
+        const height = 150;
+
+        if (i === currentFold) {
+          // Test fold'u (kırmızı)
+          cvCtx.fillStyle = '#ef4444';
+          cvCtx.fillRect(x, 50, foldWidth - 10, height);
+          cvCtx.fillStyle = '#fff';
+          cvCtx.font = '14px Arial';
+          cvCtx.textAlign = 'center';
+          cvCtx.fillText(`FOLD ${i + 1}`, x + (foldWidth - 10) / 2, 50 + height / 2);
+          cvCtx.fillText('TEST', x + (foldWidth - 10) / 2, 50 + height / 2 + 20);
+        } else {
+          // Train fold'u (mavi)
+          cvCtx.fillStyle = '#3b82f6';
+          cvCtx.fillRect(x, 50, foldWidth - 10, height);
+          cvCtx.fillStyle = '#fff';
+          cvCtx.font = '14px Arial';
+          cvCtx.textAlign = 'center';
+          cvCtx.fillText(`FOLD ${i + 1}`, x + (foldWidth - 10) / 2, 50 + height / 2);
+          cvCtx.fillText('TRAIN', x + (foldWidth - 10) / 2, 50 + height / 2 + 20);
+        }
+      }
+
+      // Skorları güncelle
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`fold${i + 1}`).textContent = foldScores[i].toFixed(3);
+      }
+      const meanScore = foldScores.reduce((a, b) => a + b, 0) / 5;
+      document.getElementById('cvMean').textContent = meanScore.toFixed(3);
+    }
+
+    function nextFold() {
+      currentFold = (currentFold + 1) % 5;
+      drawCVDemo();
+    }
+
+    // İlk çizimleri yap
+    drawSplitDemo();
+    drawCVDemo();
+  </script>
+</body>
+
+</html>

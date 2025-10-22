@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modül 5.2: Yorumlama ve İş Kararı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .code {
+      background: #0b1021;
+      color: #e5e7eb;
+      border-radius: .5rem;
+      padding: 1rem;
+      overflow: auto
+    }
+
+    .interpretation-card {
+      transition: all 0.3s ease;
+      border-left: 4px solid;
+    }
+
+    .interpretation-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .scenario-tab {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .scenario-tab.active {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: white;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-gray-700 hover:text-black flex items-center gap-2" href="modul5-1.html">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 5.1: Metrikler
+        </a>
+      </h1>
+      <nav class="hidden md:flex items-center gap-4">
+        <div class="flex items-center gap-2 bg-amber-100 px-3 py-1 rounded-full">
+          <div class="w-2 h-2 bg-amber-600 rounded-full"></div>
+          <span class="text-sm font-semibold text-amber-800">Adım 2/2</span>
+        </div>
+        <span class="text-lg font-bold text-gray-800">Yorumlama & İş Kararı</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-amber-500 space-y-8">
+      <!-- Hero Section -->
+      <div class="text-center space-y-6">
+        <div
+          class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-100 to-orange-100 px-4 py-2 rounded-full">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600" viewBox="0 0 20 20"
+            fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              clip-rule="evenodd" />
+          </svg>
+          <span class="text-sm font-semibold text-amber-700">Uzman Seviye</span>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-extrabold title-grad">5.2. Yorumlama & İş Kararı</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          Sayıları <strong>iş zekasına</strong> dönüştürme zamanı! Katsayıları yorumlayın,
+          <strong>karar destek sistemleri</strong> oluşturun ve <strong>iş değeri</strong> yaratın.
+        </p>
+      </div>
+
+      <!-- İlerleme Göstergesi -->
+      <div class="p-6 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">🎯 Uzmanlık Hedefleri</h3>
+          <div class="flex items-center gap-2">
+            <div class="w-32 bg-white rounded-full h-2">
+              <div class="bg-amber-600 h-2 rounded-full" style="width: 0%"></div>
+            </div>
+            <span class="text-sm text-gray-600">0/4 tamamlandı</span>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-4 gap-4 text-sm">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-amber-600 font-bold">Katsayı Analizi</div>
+            <div class="text-gray-500">Değişken Etkisi</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-orange-600 font-bold">Önem Skorları</div>
+            <div class="text-gray-500">Feature Importance</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-red-600 font-bold">Güven Aralıkları</div>
+            <div class="text-gray-500">Belirsizlik</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-green-600 font-bold">Karar Destek</div>
+            <div class="text-gray-500">İş Uygulamaları</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Katsayı Yorumlama Laboratuvarı -->
+      <div class="space-y-8">
+        <h3 class="text-2xl font-bold text-gray-800 text-center">🔍 Katsayı Yorumlama Laboratuvarı</h3>
+
+        <!-- Senaryo Seçimi -->
+        <div class="p-6 card border border-gray-200">
+          <h4 class="text-lg font-bold text-gray-800 mb-4">🏢 İş Senaryosu Seçin</h4>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
+            <div class="scenario-tab p-3 text-center bg-blue-100 text-blue-800 rounded-lg active"
+              onclick="selectScenario('realEstate')">
+              🏠 Emlak
+            </div>
+            <div class="scenario-tab p-3 text-center bg-green-100 text-green-800 rounded-lg"
+              onclick="selectScenario('retail')">
+              🛒 Perakende
+            </div>
+            <div class="scenario-tab p-3 text-center bg-purple-100 text-purple-800 rounded-lg"
+              onclick="selectScenario('manufacturing')">
+              🏭 Üretim
+            </div>
+            <div class="scenario-tab p-3 text-center bg-red-100 text-red-800 rounded-lg"
+              onclick="selectScenario('healthcare')">
+              🏥 Sağlık
+            </div>
+          </div>
+
+          <!-- Katsayı Göstergeleri -->
+          <div class="grid md:grid-cols-2 gap-6">
+            <div>
+              <h5 class="font-semibold text-gray-700 mb-3">📊 Model Katsayıları</h5>
+              <div id="coefficientsDisplay" class="space-y-3">
+                <!-- Katsayılar JavaScript ile doldurulacak -->
+              </div>
+            </div>
+            <div>
+              <h5 class="font-semibold text-gray-700 mb-3">🎯 Önem Skorları</h5>
+              <canvas id="importanceChart" width="400" height="250"
+                class="w-full bg-white p-4 rounded-lg border"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yorumlama Paneli -->
+        <div class="p-6 card border border-gray-200">
+          <h4 class="text-lg font-bold text-gray-800 mb-4">💡 İş Zekası Yorumları</h4>
+          <div id="interpretationPanel" class="space-y-4">
+            <!-- Yorumlar JavaScript ile doldurulacak -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Yorumlama Teknikleri -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Katsayı Yorumlama -->
+        <div class="p-6 interpretation-card border-l-blue-500">
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+            <span class="text-xl font-bold text-blue-600">β</span>
+          </div>
+          <h3 class="text-lg font-bold text-blue-800 mb-3">Katsayı Yorumlama</h3>
+          <div class="space-y-3 text-sm text-gray-600">
+            <p><strong>Pozitif katsayı:</strong> Değişken artarsa hedef de artar</p>
+            <p><strong>Negatif katsayı:</strong> Değişken artarsa hedef azalır</p>
+            <p><strong>Büyüklük:</strong> Etkinin şiddetini gösterir</p>
+            <p><strong>Birim:</strong> "X birim artış Y birim değişim"</p>
+          </div>
+          <div class="mt-4 p-3 bg-blue-50 rounded-lg">
+            <p class="text-sm text-blue-700">
+              <strong>Örnek:</strong> "Metrekare katsayısı 5000 → Her m² artış fiyatı 5000 TL artırıyor"
+            </p>
+          </div>
+        </div>
+
+        <!-- Güven Aralıkları -->
+        <div class="p-6 interpretation-card border-l-green-500">
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+            <span class="text-xl font-bold text-green-600">CI</span>
+          </div>
+          <h3 class="text-lg font-bold text-green-800 mb-3">Güven Aralıkları</h3>
+          <div class="space-y-3 text-sm text-gray-600">
+            <p><strong>%95 Güven Aralığı:</strong> Gerçek değerin %95 olasılıkla bu aralıkta</p>
+            <p><strong>Dar aralık:</strong> Yüksek kesinlik</p>
+            <p><strong>Geniş aralık:</strong> Düşük kesinlik</p>
+            <p><strong>Sıfırı içermesi:</strong> İstatistiksel olarak anlamsız</p>
+          </div>
+          <div class="mt-4 p-3 bg-green-50 rounded-lg">
+            <p class="text-sm text-green-700">
+              <strong>Örnek:</strong> "2500-7500 TL aralığı → Etki pozitif ama kesin değil"
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Karar Destek Sistemi -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 Karar Destek Sistemi</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-semibold text-gray-700 mb-3">📈 Senaryo Analizi</h4>
+            <div class="space-y-4">
+              <div class="p-4 bg-blue-50 rounded-lg">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Metrekare</label>
+                <input type="range" min="50" max="200" value="120" class="w-full" id="sqmSlider">
+                <div class="text-sm text-blue-700 mt-1" id="sqmValue">120 m²</div>
+              </div>
+              <div class="p-4 bg-green-50 rounded-lg">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Oda Sayısı</label>
+                <input type="range" min="1" max="5" value="3" class="w-full" id="roomsSlider">
+                <div class="text-sm text-green-700 mt-1" id="roomsValue">3 oda</div>
+              </div>
+              <div class="p-4 bg-purple-50 rounded-lg">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Lokasyon Puanı</label>
+                <input type="range" min="1" max="10" value="7" class="w-full" id="locationSlider">
+                <div class="text-sm text-purple-700 mt-1" id="locationValue">7/10</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h4 class="font-semibold text-gray-700 mb-3">💰 Tahmin Sonuçları</h4>
+            <div class="p-6 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border border-amber-200">
+              <div class="text-center mb-4">
+                <div class="text-sm text-amber-600">Tahmini Ev Fiyatı</div>
+                <div class="text-3xl font-bold text-amber-700" id="pricePrediction">0 TL</div>
+              </div>
+              <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Güven Aralığı:</span>
+                  <span class="font-semibold text-amber-700" id="confidenceInterval">-</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Potansiyel Getiri:</span>
+                  <span class="font-semibold text-green-600" id="potentialReturn">-</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Risk Seviyesi:</span>
+                  <span class="font-semibold text-red-600" id="riskLevel">-</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="updatePrediction()"
+              class="mt-4 w-full px-4 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-semibold">
+              🎯 Karar Analizini Güncelle
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detaylı Senaryo Analizleri -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-6">📊 Detaylı Senaryo Analizleri</h3>
+
+        <div class="space-y-6">
+          <!-- Senaryo 1 -->
+          <div class="p-6 bg-blue-50 rounded-xl border border-blue-200">
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <h4 class="text-lg font-bold text-blue-800">🏠 Senaryo 1: Emlak Değerleme Modeli</h4>
+                <p class="text-sm text-blue-600">Lüks konut segmenti için fiyat tahmini</p>
+              </div>
+              <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">R² = 0.92</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-4">
+              <div>
+                <h5 class="font-semibold text-blue-700 mb-3">📈 Katsayı Analizi</h5>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Metrekare:</span>
+                    <span class="font-bold text-blue-700">+8,500 TL/m²</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Lokasyon Puanı:</span>
+                    <span class="font-bold text-blue-700">+125,000 TL/puan</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Denize Uzaklık:</span>
+                    <span class="font-bold text-red-600">-15,000 TL/km</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h5 class="font-semibold text-blue-700 mb-3">🎯 İş Yorumları</h5>
+                <ul class="space-y-2 text-sm text-blue-800">
+                  <li>• <strong>Metrekare en etkili faktör:</strong> Her ek 10m² ≈ 85,000 TL değer artışı</li>
+                  <li>• <strong>Lokasyon premiumu:</strong> Merkezi lokasyonlar 1M+ TL ek değer</li>
+                  <li>• <strong>Deniz manzarası değeri:</strong> Denize her 1km yakınlık 75,000 TL değer</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-4 bg-blue-100 rounded-lg">
+              <h6 class="font-semibold text-blue-800 mb-2">💼 İş Kararı Önerileri</h6>
+              <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-blue-700">Yatırım Stratejisi</div>
+                  <div class="text-blue-600">Büyük metrekareli, merkezi konutlara odaklan</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-green-700">Fiyatlandırma</div>
+                  <div class="text-green-600">Lokasyon premiumunu fiyata yansıt</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-purple-700">Pazarlama</div>
+                  <div class="text-purple-600">Deniz manzaralı daireleri öne çıkar</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Senaryo 2 -->
+          <div class="p-6 bg-green-50 rounded-xl border border-green-200">
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <h4 class="text-lg font-bold text-green-800">🛒 Senaryo 2: Perakende Müşteri Harcama Modeli</h4>
+                <p class="text-sm text-green-600">Premium müşteri segmenti için aylık harcama tahmini</p>
+              </div>
+              <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">R² = 0.78</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-4">
+              <div>
+                <h5 class="font-semibold text-green-700 mb-3">📈 Katsayı Analizi</h5>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Aylık Gelir:</span>
+                    <span class="font-bold text-green-700">+0.15 TL/gelir TL'si</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Çocuk Sayısı:</span>
+                    <span class="font-bold text-green-700">+350 TL/çocuk</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Şehir Merkezi Uzaklık:</span>
+                    <span class="font-bold text-red-600">-85 TL/km</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h5 class="font-semibold text-green-700 mb-3">🎯 İş Yorumları</h5>
+                <ul class="space-y-2 text-sm text-green-800">
+                  <li>• <strong>Gelir etkisi:</strong> Müşteri gelirinin %15'i mağazada harcanıyor</li>
+                  <li>• <strong>Aile etkisi:</strong> Her çocuk aylık 350 TL ek harcama demek</li>
+                  <li>• <strong>Lokasyon etkisi:</strong> Merkeze uzaklık harcamayı azaltıyor</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-4 bg-green-100 rounded-lg">
+              <h6 class="font-semibold text-green-800 mb-2">💼 İş Kararı Önerileri</h6>
+              <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-green-700">Müşteri Segmentasyonu</div>
+                  <div class="text-green-600">Yüksek gelirli ailelere odaklan</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-blue-700">Ürün Stok</div>
+                  <div class="text-blue-600">Aile ürünlerini ve premium segmenti artır</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-purple-700">Lokasyon Stratejisi</div>
+                  <div class="text-purple-600">Merkezi bölgelerde yeni mağazalar aç</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Senaryo 3 -->
+          <div class="p-6 bg-purple-50 rounded-xl border border-purple-200">
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <h4 class="text-lg font-bold text-purple-800">🏭 Senaryo 3: Üretim Verimlilik Modeli</h4>
+                <p class="text-sm text-purple-600">Elektronik üretim hattı için günlük verimlilik tahmini</p>
+              </div>
+              <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-semibold">R² = 0.85</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-4">
+              <div>
+                <h5 class="font-semibold text-purple-700 mb-3">📈 Katsayı Analizi</h5>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Ekipman Yaşı:</span>
+                    <span class="font-bold text-red-600">-12 ünite/yıl</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Operatör Deneyimi:</span>
+                    <span class="font-bold text-purple-700">+8 ünite/yıl</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Kalite Kontrol Sayısı:</span>
+                    <span class="font-bold text-purple-700">+15 ünite/kontrol</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h5 class="font-semibold text-purple-700 mb-3">🎯 İş Yorumları</h5>
+                <ul class="space-y-2 text-sm text-purple-800">
+                  <li>• <strong>Ekipman verimliliği:</strong> Her yıl 12 ünite verim kaybı</li>
+                  <li>• <strong>İnsan faktörü:</strong> Deneyimli operatörler kritik öneme sahip</li>
+                  <li>• <strong>Kalite etkisi:</strong> Her ek kontrol 15 ünite verim artışı</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-4 bg-purple-100 rounded-lg">
+              <h6 class="font-semibold text-purple-800 mb-2">💼 İş Kararı Önerileri</h6>
+              <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-purple-700">Ekipman Yatırımı</div>
+                  <div class="text-purple-600">5 yıldan eski makineleri yenile</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-blue-700">Eğitim Programı</div>
+                  <div class="text-blue-600">Operatör eğitimlerini artır</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-green-700">Kalite Süreci</div>
+                  <div class="text-green-600">Kontrol noktalarını optimize et</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Senaryo 4 -->
+          <div class="p-6 bg-red-50 rounded-xl border border-red-200">
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <h4 class="text-lg font-bold text-red-800">🏥 Senaryo 4: Sağlık Hizmeti Modeli</h4>
+                <p class="text-sm text-red-600">Hastane için ortalama tedavi süresi tahmini</p>
+              </div>
+              <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">R² = 0.68</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-4">
+              <div>
+                <h5 class="font-semibold text-red-700 mb-3">📈 Katsayı Analizi</h5>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Hasta Yaşı:</span>
+                    <span class="font-bold text-red-700">+0.3 gün/yıl</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Doktor Sayısı:</span>
+                    <span class="font-bold text-green-600">-1.2 gün/doktor</span>
+                  </div>
+                  <div class="flex justify-between p-2 bg-white rounded">
+                    <span>Aciliyet Seviyesi:</span>
+                    <span class="font-bold text-red-700">+2.5 gün/seviye</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h5 class="font-semibold text-red-700 mb-3">🎯 İş Yorumları</h5>
+                <ul class="space-y-2 text-sm text-red-800">
+                  <li>• <strong>Yaş etkisi:</strong> Her 10 yıl 3 gün ek tedavi süresi</li>
+                  <li>• <strong>Personel etkisi:</strong> Her ek doktor 1.2 gün tasarruf</li>
+                  <li>• <strong>Karmaşıklık:</strong> Acil vakalar tedaviyi uzatıyor</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-4 bg-red-100 rounded-lg">
+              <h6 class="font-semibold text-red-800 mb-2">💼 İş Kararı Önerileri</h6>
+              <div class="grid md:grid-cols-3 gap-3 text-sm">
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-red-700">Personel Planlama</div>
+                  <div class="text-red-600">Yoğun bölümlere doktor ataması yap</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-blue-700">Kaynak Yönetimi</div>
+                  <div class="text-blue-600">Yaşlı hastalar için ek kaynak ayır</div>
+                </div>
+                <div class="p-3 bg-white rounded">
+                  <div class="font-semibold text-green-700">Süreç İyileştirme</div>
+                  <div class="text-green-600">Acil vakalar için hızlı kanallar oluştur</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Özet ve Sonraki Adımlar -->
+      <div class="p-6 bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl border border-green-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🎉 Tebrikler! Regresyon Uzmanı Oldunuz</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-semibold text-gray-700 mb-3">✅ Öğrendikleriniz:</h4>
+            <ul class="space-y-2 text-sm text-gray-600">
+              <li>• Metrikleri yorumlama ve iş bağlamına uyarlama</li>
+              <li>• Katsayı analizi ile değişken etkilerini anlama</li>
+              <li>• Güven aralıklarını yorumlama</li>
+              <li>• Karar destek sistemleri oluşturma</li>
+              <li>• Çoklu senaryolarda iş zekası geliştirme</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-gray-700 mb-3">🚀 Sonraki Adımlar:</h4>
+            <ul class="space-y-2 text-sm text-gray-600">
+              <li>• Kendi veri setinizde pratik yapın</li>
+              <li>• İş raporlarında bu teknikleri kullanın</li>
+              <li>• Takımınıza öğrendiklerinizi anlatın</li>
+              <li>• Daha kompleks modelleri keşfedin</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasyon -->
+      <div class="flex flex-col sm:flex-row justify-between gap-4 pt-8 border-t border-gray-200">
+        <a href="modul5-1.html"
+          class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center justify-center gap-2 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Önceki: 5.1 Metrikler Laboratuvarı
+        </a>
+        <a href="../../index.html" class="px-6 py-3 btn-primary inline-flex items-center justify-center gap-2">
+          Kılavuzu Tamamla
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-6 text-sm">
+        <div>
+          <h4 class="font-semibold mb-2">Kılavuz</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../../index.html">Ana Sayfa</a></li>
+            <li><a class="hover:text-white" href="../../index.html#how">Nasıl Kullanılır?</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Modüller</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../modul-4/modul4.html">Modül 4 – Modelleme</a></li>
+            <li><a class="hover:text-white" href="modul5.html">Modül 5 – Değerlendirme</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hızlı Erişim</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="modul5-1.html">Metrikler Laboratuvarı</a></li>
+            <li><a class="hover:text-white" href="modul5-2.html">Yorumlama & İş Kararı</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hakkında</h4>
+          <p class="text-gray-300">© 2025 Regresyon Analizi Kılavuzu</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Senaryo verileri
+    const scenarios = {
+      realEstate: {
+        name: "Emlak Değerleme",
+        coefficients: [
+          { name: "Metrekare", value: 8500, unit: "TL/m²", importance: 0.35 },
+          { name: "Lokasyon Puanı", value: 125000, unit: "TL/puan", importance: 0.30 },
+          { name: "Oda Sayısı", value: 50000, unit: "TL/oda", importance: 0.15 },
+          { name: "Bina Yaşı", value: -8000, unit: "TL/yıl", importance: 0.10 },
+          { name: "Deniz Uzaklığı", value: -15000, unit: "TL/km", importance: 0.10 }
+        ],
+        interpretation: [
+          "🏠 <strong>Metrekare en kritik faktör:</strong> Her ek 10m² 85,000 TL değer artışı sağlıyor",
+          "📍 <strong>Lokasyon premiumu yüksek:</strong> Merkezi konumlar 1M+ TL ek değer katıyor",
+          "🌊 <strong>Deniz manzarası değerli:</strong> Denize yakınlık önemli fiyat artışı sağlıyor",
+          "📉 <strong>Bina yaşı negatif etki:</strong> Eski binalar değer kaybına neden oluyor"
+        ]
+      },
+      retail: {
+        name: "Perakende Harcama",
+        coefficients: [
+          { name: "Aylık Gelir", value: 0.15, unit: "TL/gelir TL'si", importance: 0.40 },
+          { name: "Çocuk Sayısı", value: 350, unit: "TL/çocuk", importance: 0.25 },
+          { name: "Yaş", value: 25, unit: "TL/yıl", importance: 0.15 },
+          { name: "Şehir Merkezi Uzaklık", value: -85, unit: "TL/km", importance: 0.10 },
+          { name: "Eğitim Seviyesi", value: 120, unit: "TL/seviye", importance: 0.10 }
+        ],
+        interpretation: [
+          "💰 <strong>Gelir en etkili:</strong> Müşteriler gelirlerinin %15'ini mağazada harcıyor",
+          "👨‍👩‍👧‍👦 <strong>Aile büyüklüğü önemli:</strong> Her çocuk aylık 350 TL ek harcama demek",
+          "🎓 <strong>Eğitim etkisi:</strong> Eğitim seviyesi arttıkça harcama artıyor",
+          "🏙️ <strong>Merkez etkisi:</strong> Şehir merkezine uzaklık harcamayı azaltıyor"
+        ]
+      },
+      manufacturing: {
+        name: "Üretim Verimlilik",
+        coefficients: [
+          { name: "Ekipman Yaşı", value: -12, unit: "ünite/yıl", importance: 0.35 },
+          { name: "Operatör Deneyimi", value: 8, unit: "ünite/yıl", importance: 0.25 },
+          { name: "Kalite Kontrol Sayısı", value: 15, unit: "ünite/kontrol", importance: 0.20 },
+          { name: "Hammadde Kalitesi", value: 10, unit: "ünite/seviye", importance: 0.15 },
+          { name: "Çalışma Saati", value: -2, unit: "ünite/saat", importance: 0.05 }
+        ],
+        interpretation: [
+          "⚙️ <strong>Ekipman modernizasyonu kritik:</strong> Her yıl 12 ünite verim kaybı",
+          "👨‍💼 <strong>İnsan faktörü önemli:</strong> Deneyimli operatörler verimi artırıyor",
+          "✅ <strong>Kalite kontrol etkili:</strong> Her ek kontrol 15 ünite verim artışı sağlıyor",
+          "⏰ <strong>Verimlilik azalıyor:</strong> Uzun çalışma saatleri verimi düşürüyor"
+        ]
+      },
+      healthcare: {
+        name: "Sağlık Hizmeti",
+        coefficients: [
+          { name: "Hasta Yaşı", value: 0.3, unit: "gün/yıl", importance: 0.30 },
+          { name: "Doktor Sayısı", value: -1.2, unit: "gün/doktor", importance: 0.25 },
+          { name: "Aciliyet Seviyesi", value: 2.5, unit: "gün/seviye", importance: 0.20 },
+          { name: "Teknoloji Seviyesi", value: -0.8, unit: "gün/seviye", importance: 0.15 },
+          { name: "Hasta Öyküsü Karmaşıklığı", value: 1.5, unit: "gün/seviye", importance: 0.10 }
+        ],
+        interpretation: [
+          "👵 <strong>Yaş etkisi belirgin:</strong> Her 10 yıl 3 gün ek tedavi süresi",
+          "👨‍⚕️ <strong>Personel etkisi güçlü:</strong> Her ek doktor 1.2 gün tasarruf sağlıyor",
+          "🚨 <strong>Acil vakalar zaman alıcı:</strong> Acil durumlar tedaviyi uzatıyor",
+          "💻 <strong>Teknoloji verimlilik artırıyor:</strong> Modern ekipmanlar süreyi kısaltıyor"
+        ]
+      }
+    };
+
+    let currentScenario = 'realEstate';
+    let importanceChart;
+
+    // Senaryo seçimi
+    function selectScenario(scenario) {
+      currentScenario = scenario;
+
+      // Tab aktifleştirme
+      document.querySelectorAll('.scenario-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      updateScenarioDisplay();
+    }
+
+    // Senaryo görüntüleme
+    function updateScenarioDisplay() {
+      const scenario = scenarios[currentScenario];
+
+      // Katsayıları güncelle
+      const coefficientsContainer = document.getElementById('coefficientsDisplay');
+      coefficientsContainer.innerHTML = scenario.coefficients.map(coef => `
+        <div class="flex items-center justify-between p-3 bg-white rounded-lg border">
+          <div>
+            <div class="font-semibold text-gray-800">${coef.name}</div>
+            <div class="text-sm ${coef.value >= 0 ? 'text-green-600' : 'text-red-600'}">
+              ${coef.value > 0 ? '+' : ''}${coef.value} ${coef.unit}
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm text-gray-500">Önem</div>
+            <div class="font-bold text-amber-600">${(coef.importance * 100).toFixed(0)}%</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Yorumları güncelle
+      const interpretationContainer = document.getElementById('interpretationPanel');
+      interpretationContainer.innerHTML = scenario.interpretation.map(interp => `
+        <div class="p-4 bg-white rounded-lg border-l-4 border-amber-500">
+          <p class="text-sm text-gray-700">${interp}</p>
+        </div>
+      `).join('');
+
+      // Önem grafiğini güncelle
+      updateImportanceChart();
+    }
+
+    // Önem grafiği
+    function updateImportanceChart() {
+      const ctx = document.getElementById('importanceChart').getContext('2d');
+      const scenario = scenarios[currentScenario];
+
+      if (importanceChart) {
+        importanceChart.destroy();
+      }
+
+      importanceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: scenario.coefficients.map(c => c.name),
+          datasets: [{
+            label: 'Değişken Önemi',
+            data: scenario.coefficients.map(c => c.importance * 100),
+            backgroundColor: scenario.coefficients.map(c =>
+              c.value >= 0 ? 'rgba(34, 197, 94, 0.8)' : 'rgba(239, 68, 68, 0.8)'
+            ),
+            borderColor: scenario.coefficients.map(c =>
+              c.value >= 0 ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)'
+            ),
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: {
+              display: true,
+              text: 'Değişken Önem Dağılımı'
+            },
+            legend: {
+              display: false
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Önem (%)'
+              },
+              max: 50
+            }
+          }
+        }
+      });
+    }
+
+    // Karar destek sistemi
+    function updatePrediction() {
+      const sqm = parseInt(document.getElementById('sqmSlider').value);
+      const rooms = parseInt(document.getElementById('roomsSlider').value);
+      const location = parseInt(document.getElementById('locationSlider').value);
+
+      // Basit tahmin hesaplama
+      const basePrice = 500000;
+      const sqmValue = sqm * 8500;
+      const roomsValue = rooms * 50000;
+      const locationValue = location * 125000;
+
+      const predictedPrice = basePrice + sqmValue + roomsValue + locationValue;
+
+      // Sonuçları güncelle
+      document.getElementById('pricePrediction').textContent =
+        new Intl.NumberFormat('tr-TR').format(predictedPrice) + ' TL';
+
+      const margin = predictedPrice * 0.15;
+      document.getElementById('confidenceInterval').textContent =
+        `${new Intl.NumberFormat('tr-TR').format(predictedPrice - margin)} - ${new Intl.NumberFormat('tr-TR').format(predictedPrice + margin)} TL`;
+
+      const roi = ((location * 0.1 + rooms * 0.05) * 100).toFixed(1);
+      document.getElementById('potentialReturn').textContent = `%${roi} potansiyel`;
+
+      const risk = location > 7 ? 'Düşük' : location > 5 ? 'Orta' : 'Yüksek';
+      const riskColor = location > 7 ? 'text-green-600' : location > 5 ? 'text-yellow-600' : 'text-red-600';
+      document.getElementById('riskLevel').innerHTML = `<span class="${riskColor}">${risk}</span>`;
+    }
+
+    // Slider değer güncellemeleri
+    document.getElementById('sqmSlider').addEventListener('input', function () {
+      document.getElementById('sqmValue').textContent = this.value + ' m²';
+    });
+
+    document.getElementById('roomsSlider').addEventListener('input', function () {
+      document.getElementById('roomsValue').textContent = this.value + ' oda';
+    });
+
+    document.getElementById('locationSlider').addEventListener('input', function () {
+      document.getElementById('locationValue').textContent = this.value + '/10';
+    });
+
+    // İlk yükleme
+    updateScenarioDisplay();
+    updatePrediction();
+  </script>
+</body>
+
+</html>

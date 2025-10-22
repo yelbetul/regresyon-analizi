@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3.1: Kategorik Verilerin Sayısallaştırılması (OHE)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #10b981, #14b8a6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .explanation-box {
+      background: #f0fdf4;
+      border-left: 4px solid #10b981;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 0.5rem;
+    }
+
+    .interactive-demo {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+
+    .demo-item {
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .demo-item:hover {
+      transform: scale(1.05);
+    }
+
+    .binary-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #1e293b;
+      color: #f1f5f9;
+      padding: 0.5rem;
+      border-radius: 0.375rem;
+      margin: 0.25rem 0;
+    }
+
+    .module-badge {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold text-emerald-700">
+        <a href="modul3.html">← Modül 3</a>
+      </h1>
+      <span class="text-base font-bold">3.1. Kategorik Verilerin Sayısallaştırılması</span>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-10 space-y-10">
+
+    <!-- Modül Başlığı -->
+    <section class="text-center space-y-4">
+      <div class="module-badge inline-block">MODÜL 3.1</div>
+      <h1 class="text-4xl sm:text-5xl font-extrabold title-grad">
+        One-Hot Encoding: Kategorik Verileri Sayısallaştırma
+      </h1>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+        Bilgisayarlar metinleri anlamaz, sadece sayıları anlar! 🎨→🔢<br>
+        Kategorik verileri modelin anlayacağı sayısal forma dönüştürün.
+      </p>
+    </section>
+
+    <!-- Basit Açıklama Bölümü -->
+    <section class="p-6 card border-l-4 border-emerald-600 space-y-4">
+      <h2 class="text-2xl font-bold text-emerald-800">Neden One-Hot Encoding Gerekli?</h2>
+
+      <div class="explanation-box">
+        <h3 class="font-bold text-emerald-800 text-lg mb-2">📊 Problem: Bilgisayar Metinleri Anlamaz</h3>
+        <p class="text-gray-700">
+          Regresyon modelleri ve bilgisayarlar sadece <strong>sayısal değerlerle</strong> çalışabilir.
+          "İstanbul", "Doğalgaz", "Merkez" gibi metin değerlerini doğrudan kullanamazsınız.
+          Bu metinleri bilgisayarın anlayacağı sayısal forma çevirmemiz gerekir.
+        </p>
+      </div>
+
+      <!-- Interaktif Demo -->
+      <div class="interactive-demo">
+        <h3 class="font-bold text-gray-800 mb-4">🎮 Hemen Deneyin: Kategorileri Sayılara Çevirin</h3>
+
+        <div class="grid grid-cols-3 gap-4 mb-6">
+          <div class="demo-item text-center p-4 bg-red-100 rounded-lg" onclick="showEncoding('red')">
+            <div class="text-4xl mb-2">🔴</div>
+            <div class="font-semibold">Kırmızı</div>
+          </div>
+          <div class="demo-item text-center p-4 bg-blue-100 rounded-lg" onclick="showEncoding('blue')">
+            <div class="text-4xl mb-2">🔵</div>
+            <div class="font-semibold">Mavi</div>
+          </div>
+          <div class="demo-item text-center p-4 bg-green-100 rounded-lg" onclick="showEncoding('green')">
+            <div class="text-4xl mb-2">🟢</div>
+            <div class="font-semibold">Yeşil</div>
+          </div>
+        </div>
+
+        <div id="encodingResult" class="hidden">
+          <h4 class="font-semibold text-gray-700 mb-2">Bilgisayar Bunu Şöyle Görür:</h4>
+          <div class="space-y-2">
+            <div class="binary-code" id="redCode">Kırmızı: [1, 0, 0]</div>
+            <div class="binary-code" id="blueCode">Mavi: [0, 1, 0]</div>
+            <div class="binary-code" id="greenCode">Yeşil: [0, 0, 1]</div>
+          </div>
+          <p class="text-sm text-gray-600 mt-3">
+            <strong>Nasıl Çalışır?</strong> Her kategori için ayrı bir sütun oluşturulur.
+            İlgili kategori için 1, diğerleri için 0 yazılır. Buna <strong>One-Hot Encoding</strong> denir.
+          </p>
+        </div>
+      </div>
+
+      <!-- N-1 Kuralı Açıklaması -->
+      <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-400">
+        <h4 class="font-bold text-yellow-800 mb-2">⚠️ Önemli Kural: N-1 (Dummy Trap'tan Kaçının)</h4>
+        <p class="text-sm text-yellow-700">
+          Eğer modelinizde <strong>sabit terim (intercept)</strong> varsa, tüm kategorileri eklemek
+          "Dummy Trap" denen bir hataya yol açar. Bu yüzden bir kategoriyi <strong>referans</strong>
+          olarak bırakırız. Örneğin: Kırmızı ve Mavi'yi ekleyip Yeşil'i referans olarak bırakabiliriz.
+        </p>
+      </div>
+    </section>
+
+    <!-- Mevcut CSV Laboratuvarı -->
+    <section class="p-6 card border-l-4 border-emerald-500 space-y-4">
+      <h3 class="text-2xl font-bold text-emerald-700">🔬 Gerçek Veri ile Deneyin</h3>
+      <p class="text-gray-600 text-sm">
+        Aşağıdaki örnek veri setini kullanarak One-Hot Encoding'in nasıl çalıştığını gözlemleyin.
+      </p>
+
+      <textarea id="csvInput" class="w-full h-40 p-3 border rounded text-xs">
+semt,isitma,metrekare,fiyat
+Merkez,Doğalgaz,120,3200000
+Merkez,Klima,80,2800000
+Kenar,Doğalgaz,100,2600000
+Kenar,Soba,70,2200000
+Köy,Soba,60,1800000
+      </textarea>
+
+      <div class="grid md:grid-cols-3 gap-3 text-sm">
+        <label class="flex flex-col">
+          <span class="font-semibold mb-1">Kategorik Kolonlar</span>
+          <input id="catCols" type="text" value="semt,isitma" class="w-full p-2 border rounded">
+        </label>
+        <label class="flex flex-col">
+          <span class="font-semibold mb-1">Sayısal Kolonlar</span>
+          <input id="numCols" type="text" value="metrekare" class="w-full p-2 border rounded">
+        </label>
+        <label class="flex items-center gap-2 mt-6">
+          <input id="useIntercept" type="checkbox" checked>
+          <span class="font-semibold">Intercept var mı?</span>
+        </label>
+      </div>
+
+      <!-- Ek ayarlar -->
+      <div class="grid grid-cols-2 gap-3 mt-3 text-sm">
+        <label class="inline-flex items-center gap-2">
+          <input id="dropFirst" type="checkbox" checked>
+          <span>N−1 kuralı (drop first)</span>
+        </label>
+        <label class="inline-flex items-center gap-2">
+          <input id="rareMerge" type="checkbox">
+          <span>Nadir kategorileri birleştir (OTHER)</span>
+        </label>
+        <label class="flex items-center gap-2">
+          <span>Eşik (%):</span>
+          <input id="rareThresh" type="number" min="0" max="20" step="1" value="5"
+            class="w-20 p-1 border rounded text-xs">
+        </label>
+      </div>
+
+      <div id="warn" class="mt-3 text-sm text-emerald-800 font-medium"></div>
+      <div id="matrixDemo" class="mt-3 text-xs mono bg-gray-50 border rounded p-3 hidden"></div>
+
+      <button id="runOhe" class="mt-4 px-4 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 font-semibold">
+        🚀 Dönüşümü Uygula
+      </button>
+    </section>
+
+    <!-- Önce/Sonra tablo -->
+    <section class="p-6 card border-l-4 border-emerald-700 space-y-4">
+      <h3 class="text-2xl font-bold text-emerald-800">📊 Sonuç Tablosu</h3>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h4 class="font-semibold text-gray-700 mb-2">Önce (Ham Veri)</h4>
+          <table id="beforeTbl" class="w-full text-xs border border-gray-300 rounded"></table>
+        </div>
+        <div>
+          <h4 class="font-semibold text-gray-700 mb-2">Sonra (Sayısallaştırılmış)</h4>
+          <table id="afterTbl" class="w-full text-xs border border-gray-300 rounded"></table>
+        </div>
+      </div>
+
+      <!-- Özellik Özeti -->
+      <div class="p-4 card border mt-6">
+        <h3 class="font-bold text-gray-800 mb-2">📈 Özellik Özeti</h3>
+        <div class="grid md:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 bg-emerald-50 rounded border text-center">
+            <div class="text-emerald-800 font-semibold">Önceki Kolon Sayısı</div>
+            <div id="colBefore" class="text-2xl font-extrabold text-emerald-600">–</div>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded border text-center">
+            <div class="text-emerald-800 font-semibold">Yeni Dummy Sütun</div>
+            <div id="dummyCount" class="text-2xl font-extrabold text-emerald-600">–</div>
+          </div>
+          <div class="p-3 bg-emerald-50 rounded border text-center">
+            <div class="text-emerald-800 font-semibold">Toplam Özellik</div>
+            <div id="colAfter" class="text-2xl font-extrabold text-emerald-600">–</div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <h4 class="font-semibold text-gray-700">Üretilen Yeni Sütunlar</h4>
+          <div id="genCols" class="text-xs mono bg-gray-50 border rounded p-2 overflow-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- sklearn kod şablonu -->
+    <section class="p-6 card border-l-4 border-gray-400">
+      <h3 class="text-xl font-bold text-gray-800 mb-2">💻 Gerçek Kod Örneği</h3>
+      <pre class="text-xs bg-gray-900 text-gray-100 p-3 rounded overflow-auto">
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+# Kategorik ve sayısal sütunları ayır
+num_cols = ["metrekare"]
+cat_cols = ["semt", "isitma"]
+
+# Tüm dönüşümleri birleştir
+preprocess = ColumnTransformer(
+    transformers=[
+        ("num", StandardScaler(), num_cols),  # Sayısal sütunları ölçeklendir
+        ("cat", OneHotEncoder(drop="first", handle_unknown="ignore"), cat_cols)  # Kategorikleri sayısallaştır
+    ]
+)
+
+# Model pipeline'ında kullan
+from sklearn.linear_model import LinearRegression
+from sklearn.pipeline import Pipeline
+
+model = Pipeline([
+    ('preprocessor', preprocess),
+    ('regressor', LinearRegression())
+])</pre>
+    </section>
+
+    <div class="flex justify-between">
+      <a href="modul3.html" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 font-semibold">← Geri:
+        Modül 3</a>
+      <a href="modul3-2.html"
+        class="px-4 py-2 bg-emerald-700 text-white rounded hover:bg-emerald-800 font-semibold">İleri: 3.2 →</a>
+    </div>
+
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12 text-center text-sm">
+    © 2025 Regresyon Analizi Kılavuzu
+  </footer>
+
+  <script>
+    // Interaktif demo fonksiyonu
+    function showEncoding(color) {
+      const resultDiv = document.getElementById('encodingResult');
+      resultDiv.classList.remove('hidden');
+
+      // Tüm kodları sıfırla
+      document.getElementById('redCode').textContent = 'Kırmızı: [0, 0, 0]';
+      document.getElementById('blueCode').textContent = 'Mavi: [0, 0, 0]';
+      document.getElementById('greenCode').textContent = 'Yeşil: [0, 0, 0]';
+
+      // Seçilen rengi aktif et
+      if (color === 'red') {
+        document.getElementById('redCode').textContent = 'Kırmızı: [1, 0, 0]';
+      } else if (color === 'blue') {
+        document.getElementById('blueCode').textContent = 'Mavi: [0, 1, 0]';
+      } else if (color === 'green') {
+        document.getElementById('greenCode').textContent = 'Yeşil: [0, 0, 1]';
+      }
+    }
+
+    // Mevcut CSV işleme fonksiyonları
+    function parseCSV(text) {
+      const lines = text.trim().split(/\n+/);
+      const header = lines[0].split(',');
+      const rows = lines.slice(1).map(l => l.split(','));
+      return { header, rows };
+    }
+
+    function renderTable(tbl, header, rows) {
+      tbl.innerHTML = "";
+      const thead = document.createElement("thead");
+      const trh = document.createElement("tr");
+      header.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        th.className = "border p-1 bg-gray-100";
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      tbl.appendChild(thead);
+      const tb = document.createElement("tbody");
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        r.forEach(v => {
+          const td = document.createElement("td");
+          td.textContent = v;
+          td.className = "border p-1";
+          tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+    }
+
+    document.getElementById("runOhe").addEventListener("click", () => {
+      const csv = parseCSV(document.getElementById("csvInput").value);
+      const cats = document.getElementById("catCols").value.split(",").map(x => x.trim());
+      const nums = document.getElementById("numCols").value.split(",").map(x => x.trim());
+      const dropFirst = document.getElementById("dropFirst").checked;
+      const useIntercept = document.getElementById("useIntercept").checked;
+      const rareMerge = document.getElementById("rareMerge").checked;
+      const rareThresh = parseFloat(document.getElementById("rareThresh").value || "5");
+      const warn = document.getElementById("warn");
+
+      const catMaps = {};
+      let outHeader = [...nums];
+      cats.forEach(c => {
+        const idx = csv.header.indexOf(c);
+        if (idx < 0) return;
+        let vals = csv.rows.map(r => r[idx]);
+        const counts = {};
+        vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
+        if (rareMerge) {
+          const total = vals.length;
+          vals = vals.map(v => counts[v] / total * 100 < rareThresh ? "OTHER" : v);
+        }
+        const levels = [...new Set(vals)];
+        if (levels.length > 10) warn.innerHTML = `⚠️ <b>${c}</b> değişkeninde ${levels.length} kategori var (yüksek kardinalite).`;
+        catMaps[c] = levels;
+        const base = dropFirst ? levels.slice(1) : levels;
+        base.forEach(v => outHeader.push(c + "_" + v));
+      });
+
+      // tablo üretimi
+      const newRows = csv.rows.map(r => {
+        const rowObj = Object.fromEntries(csv.header.map((h, i) => [h, r[i]]));
+        const newRow = [];
+        nums.forEach(n => newRow.push(rowObj[n]));
+        cats.forEach(c => {
+          let val = rowObj[c];
+          if (rareMerge) {
+            const total = csv.rows.length;
+            const freq = csv.rows.filter(x => x[c] == val).length / total * 100;
+            if (freq < rareThresh) val = "OTHER";
+          }
+          const lv = catMaps[c];
+          const base = dropFirst ? lv.slice(1) : lv;
+          base.forEach(v => newRow.push(val === v ? "1" : "0"));
+        });
+        return newRow;
+      });
+
+      renderTable(document.getElementById("beforeTbl"), csv.header, csv.rows);
+      renderTable(document.getElementById("afterTbl"), outHeader, newRows);
+
+      // Özet bilgileri
+      document.getElementById("colBefore").textContent = csv.header.length;
+      document.getElementById("dummyCount").textContent = outHeader.length - nums.length;
+      document.getElementById("colAfter").textContent = outHeader.length;
+      document.getElementById("genCols").textContent = outHeader.join(", ");
+
+      // dummy trap uyarısı + matris örneği
+      if (useIntercept && !dropFirst) {
+        warn.innerHTML = "⚠️ Intercept + tüm kategoriler → Dummy Trap riski!";
+      } else if (useIntercept && dropFirst) {
+        warn.innerHTML = "✅ N−1 + intercept → Güvenli yapı.";
+      } else if (!useIntercept && !dropFirst) {
+        document.getElementById("matrixDemo").classList.remove("hidden");
+        document.getElementById("matrixDemo").textContent =
+          "Intercept yokken N sütun kullanılabilir.\nA,B,C → [1,0,0], [0,1,0], [0,0,1]";
+      } else {
+        document.getElementById("matrixDemo").classList.add("hidden");
+      }
+    });
+
+    // Sayfa yüklendiğinde örnek encoding göster
+    window.addEventListener('load', () => {
+      showEncoding('red');
+    });
+  </script>
+</body>
+
+</html>

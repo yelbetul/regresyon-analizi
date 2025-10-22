@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modül 5.1: Metrikler Laboratuvarı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .code {
+      background: #0b1021;
+      color: #e5e7eb;
+      border-radius: .5rem;
+      padding: 1rem;
+      overflow: auto
+    }
+
+    .metric-card {
+      transition: all 0.3s ease;
+      border-left: 4px solid;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-gray-700 hover:text-black flex items-center gap-2" href="modul5.html">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 5: Değerlendirme
+        </a>
+      </h1>
+      <nav class="hidden md:flex items-center gap-4">
+        <div class="flex items-center gap-2 bg-blue-100 px-3 py-1 rounded-full">
+          <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
+          <span class="text-sm font-semibold text-blue-800">Adım 1/2</span>
+        </div>
+        <span class="text-lg font-bold text-gray-800">Metrikler Laboratuvarı</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-teal-500 space-y-8">
+      <!-- Hero Section -->
+      <div class="text-center space-y-6">
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-teal-100 to-blue-100 px-4 py-2 rounded-full">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
+              clip-rule="evenodd" />
+          </svg>
+          <span class="text-sm font-semibold text-teal-700">İnteraktif Laboratuvar</span>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-extrabold title-grad">5.1. Metrikler Laboratuvarı</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          Regresyon metriklerini <strong>interaktif deneylerle</strong> öğrenin.
+          Veriyi manipüle edin, metriklerin nasıl değiştiğini <strong>gerçek zamanlı görün</strong>!
+        </p>
+      </div>
+
+      <!-- İlerleme Göstergesi -->
+      <div class="p-6 bg-gradient-to-r from-teal-50 to-blue-50 rounded-2xl border border-teal-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">🎯 Öğrenme Hedefleri</h3>
+          <div class="flex items-center gap-2">
+            <div class="w-32 bg-white rounded-full h-2">
+              <div class="bg-teal-600 h-2 rounded-full" style="width: 0%"></div>
+            </div>
+            <span class="text-sm text-gray-600">0/3 tamamlandı</span>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-teal-600 font-bold">R² Anlayışı</div>
+            <div class="text-gray-500">Açıklama Gücü</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-green-600 font-bold">Hata Metrikleri</div>
+            <div class="text-gray-500">RMSE vs MAE</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-blue-600 font-bold">Pratik Yorumlama</div>
+            <div class="text-gray-500">İş Bağlamı</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktif Metrik Laboratuvarı -->
+      <div class="space-y-8">
+        <h3 class="text-2xl font-bold text-gray-800 text-center">🔬 Metrik Laboratuvarı</h3>
+
+        <!-- Kontrol Panel -->
+        <div class="p-6 card border border-gray-200">
+          <h4 class="text-lg font-bold text-gray-800 mb-4">🎮 Kontrol Panel</h4>
+          <div class="grid md:grid-cols-4 gap-4 mb-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Gürültü Seviyesi</label>
+              <input type="range" min="0" max="100" value="30"
+                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" id="noiseSlider">
+              <div class="text-xs text-gray-500 text-center mt-1" id="noiseValue">30%</div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Veri Noktası</label>
+              <input type="range" min="5" max="50" value="20"
+                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" id="dataPointsSlider">
+              <div class="text-xs text-gray-500 text-center mt-1" id="dataPointsValue">20 nokta</div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Aykırı Değer</label>
+              <input type="range" min="0" max="5" value="0"
+                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" id="outlierSlider">
+              <div class="text-xs text-gray-500 text-center mt-1" id="outlierValue">0 aykırı</div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">Eğim</label>
+              <input type="range" min="10" max="90" value="50"
+                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer" id="slopeSlider">
+              <div class="text-xs text-gray-500 text-center mt-1" id="slopeValue">Orta</div>
+            </div>
+          </div>
+          <div class="flex gap-2 justify-center">
+            <button onclick="resetLab()" class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 text-sm">
+              🔄 Sıfırla
+            </button>
+            <button onclick="addPerfectFit()"
+              class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 text-sm">
+              ✅ Mükemmel Uyum
+            </button>
+            <button onclick="addRandomNoise()"
+              class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 text-sm">
+              🌪️ Rastgele Gürültü
+            </button>
+          </div>
+        </div>
+
+        <!-- Grafik ve Metrikler -->
+        <div class="grid lg:grid-cols-3 gap-6">
+          <!-- Grafik -->
+          <div class="lg:col-span-2 p-6 card border border-gray-200">
+            <h4 class="text-lg font-bold text-gray-800 mb-4">📈 Gerçek vs Tahmin Dağılımı</h4>
+            <div class="bg-white border rounded-lg p-4">
+              <canvas id="scatterChart" width="600" height="400"
+                class="w-full rounded-lg border border-gray-200"></canvas>
+            </div>
+          </div>
+
+          <!-- Canlı Metrikler -->
+          <div class="space-y-4">
+            <div class="p-4 metric-card border-teal-500 bg-teal-50">
+              <h4 class="font-bold text-teal-800 mb-2">🎯 R² (Açıklama Gücü)</h4>
+              <div class="text-2xl font-bold text-teal-700 mb-2" id="r2Display">0.00</div>
+              <div class="text-sm text-teal-600" id="r2Interpretation">-</div>
+              <div class="w-full bg-teal-200 rounded-full h-2 mt-2">
+                <div class="bg-teal-600 h-2 rounded-full transition-all duration-500" id="r2Bar" style="width: 0%">
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 metric-card border-green-500 bg-green-50">
+              <h4 class="font-bold text-green-800 mb-2">📊 RMSE</h4>
+              <div class="text-2xl font-bold text-green-700 mb-2" id="rmseDisplay">0.00</div>
+              <div class="text-sm text-green-600" id="rmseInterpretation">-</div>
+              <div class="w-full bg-green-200 rounded-full h-2 mt-2">
+                <div class="bg-green-600 h-2 rounded-full transition-all duration-500" id="rmseBar" style="width: 0%">
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 metric-card border-purple-500 bg-purple-50">
+              <h4 class="font-bold text-purple-800 mb-2">💡 MAE</h4>
+              <div class="text-2xl font-bold text-purple-700 mb-2" id="maeDisplay">0.00</div>
+              <div class="text-sm text-purple-600" id="maeInterpretation">-</div>
+              <div class="w-full bg-purple-200 rounded-full h-2 mt-2">
+                <div class="bg-purple-600 h-2 rounded-full transition-all duration-500" id="maeBar" style="width: 0%">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hata Dağılım Grafiği -->
+        <div class="p-6 card border border-gray-200">
+          <h4 class="text-lg font-bold text-gray-800 mb-4">📉 Hata Dağılımı Analizi</h4>
+          <div class="bg-white border rounded-lg p-4">
+            <canvas id="errorChart" width="600" height="300" class="w-full rounded-lg border border-gray-200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metrik Açıklamaları -->
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- R² Açıklama -->
+        <div class="p-6 card border border-teal-200">
+          <div class="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-4">
+            <span class="text-xl font-bold text-teal-600">R²</span>
+          </div>
+          <h3 class="text-lg font-bold text-teal-800 mb-3">Açıklama Gücü</h3>
+          <div class="space-y-2 text-sm text-gray-600">
+            <p><strong>0-1 arası</strong> değer alır</p>
+            <p>1'e yakın = Mükemmel uyum</p>
+            <p>0.7+ = İyi</p>
+            <p>0.5-0.7 = Orta</p>
+            <p>0.5- = Zayıf</p>
+          </div>
+          <div class="mt-4 p-3 bg-teal-50 rounded-lg">
+            <p class="text-sm text-teal-700">
+              <strong>İş Yorumu:</strong> "Bağımsız değişkenler hedefin %XX'sini açıklıyor"
+            </p>
+          </div>
+        </div>
+
+        <!-- RMSE Açıklama -->
+        <div class="p-6 card border border-green-200">
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+            <span class="text-xl font-bold text-green-600">RMSE</span>
+          </div>
+          <h3 class="text-lg font-bold text-green-800 mb-3">Kök Ort. Kare Hata</h3>
+          <div class="space-y-2 text-sm text-gray-600">
+            <p><strong>Gerçek birimde</strong> hata</p>
+            <p>Aşırı değerlere duyarlı</p>
+            <p>Kareler sayesinde büyük hataları cezalandırır</p>
+            <p>Düşük = İyi</p>
+          </div>
+          <div class="mt-4 p-3 bg-green-50 rounded-lg">
+            <p class="text-sm text-green-700">
+              <strong>İş Yorumu:</strong> "Tahminler ortalama ±X birim hata yapıyor"
+            </p>
+          </div>
+        </div>
+
+        <!-- MAE Açıklama -->
+        <div class="p-6 card border border-purple-200">
+          <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+            <span class="text-xl font-bold text-purple-600">MAE</span>
+          </div>
+          <h3 class="text-lg font-bold text-purple-800 mb-3">Ort. Mutlak Hata</h3>
+          <div class="space-y-2 text-sm text-gray-600">
+            <p><strong>Daha robust</strong> metrik</p>
+            <p>Aykırı değerlerden daha az etkilenir</p>
+            <p>İş birimleri için daha anlaşılır</p>
+            <p>Düşük = İyi</p>
+          </div>
+          <div class="mt-4 p-3 bg-purple-50 rounded-lg">
+            <p class="text-sm text-purple-700">
+              <strong>İş Yorumu:</strong> "Ortalama X birim hata var"
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pratik Uygulama -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">💼 Pratik Uygulama: Senaryo Analizi</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h4 class="font-semibold text-gray-700 mb-3">Deney Yapın:</h4>
+            <ul class="space-y-2 text-sm text-gray-600">
+              <li>• Gürültüyü artırın → R²'nin düştüğünü görün</li>
+              <li>• Aykırı değer ekleyin → RMSE'nin MAE'den daha fazla arttığını görün</li>
+              <li>• Mükemmel uyum yapın → R² = 1.0 olacak</li>
+              <li>• Veri noktalarını azaltın → Metriklerin değişkenliğini görün</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold text-gray-700 mb-3">Gözlemleyin:</h4>
+            <ul class="space-y-2 text-sm text-gray-600">
+              <li>• R² ne zaman güvenilir değil?</li>
+              <li>• RMSE vs MAE farkı ne zaman belirginleşiyor?</li>
+              <li>• Hangi durumlarda model revize edilmeli?</li>
+              <li>• İş bağlamında hangi metriği kullanırdınız?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Örnek Kod -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">🚀 Python ile Metrik Hesaplama</h3>
+        <pre class="code text-xs"><code>from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
+import numpy as np
+
+# Örnek veri
+y_true = [100, 200, 150, 300, 250]
+y_pred = [110, 190, 140, 320, 240]
+
+# Metrik hesaplama
+r2 = r2_score(y_true, y_pred)
+rmse = np.sqrt(mean_squared_error(y_true, y_pred))
+mae = mean_absolute_error(y_true, y_pred)
+
+print(f"R² Skoru: {r2:.3f}")
+print(f"RMSE: {rmse:.2f}")
+print(f"MAE: {mae:.2f}")
+
+# İş zekası raporu
+print(f"\n📊 İş Raporu:")
+print(f"• Model değişkenlerin %{r2*100:.1f}'sini açıklıyor")
+print(f"• Ortalama tahmin hatası: ±{rmse:.1f} birim")
+print(f"• Mutlak ortalama hata: {mae:.1f} birim")
+
+if r2 > 0.7:
+    print("✅ Mükemmel: Model iş kararları için uygun")
+elif r2 > 0.5:
+    print("⚠️ Orta: İyileştirme gerekebilir")
+else:
+    print("❌ Zayıf: Model revize edilmeli")</code></pre>
+        <button class="mt-4 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-black text-sm w-full">
+          Kodu Kopyala
+        </button>
+      </div>
+
+      <!-- Navigasyon -->
+      <div class="flex flex-col sm:flex-row justify-between gap-4 pt-8 border-t border-gray-200">
+        <a href="modul5.html"
+          class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center justify-center gap-2 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 5 Ana Sayfa
+        </a>
+        <a href="modul5-2.html" class="px-6 py-3 btn-primary inline-flex items-center justify-center gap-2">
+          Sonraki: 5.2 Yorumlama & İş Kararı
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-6 text-sm">
+        <div>
+          <h4 class="font-semibold mb-2">Kılavuz</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../../index.html">Ana Sayfa</a></li>
+            <li><a class="hover:text-white" href="../../index.html#how">Nasıl Kullanılır?</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Modüller</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="../modul-4/modul4.html">Modül 4 – Modelleme</a></li>
+            <li><a class="hover:text-white" href="modul5.html">Modül 5 – Değerlendirme</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hızlı Erişim</h4>
+          <ul class="space-y-1 text-gray-300">
+            <li><a class="hover:text-white" href="modul5-1.html">Metrikler Laboratuvarı</a></li>
+            <li><a class="hover:text-white" href="modul5-2.html">Yorumlama & İş Kararı</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-2">Hakkında</h4>
+          <p class="text-gray-300">© 2025 Regresyon Analizi Kılavuzu</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Laboratuvar Değişkenleri
+    let scatterChart, errorChart;
+    let currentData = {
+      x: [],
+      yTrue: [],
+      yPred: []
+    };
+
+    // Slider Event Listeners
+    document.getElementById('noiseSlider').addEventListener('input', updateLab);
+    document.getElementById('dataPointsSlider').addEventListener('input', updateLab);
+    document.getElementById('outlierSlider').addEventListener('input', updateLab);
+    document.getElementById('slopeSlider').addEventListener('input', updateLab);
+
+    // İlk Yükleme
+    initializeLab();
+
+    function initializeLab() {
+      generateData();
+      createCharts();
+      updateMetrics();
+    }
+
+    function generateData() {
+      const dataPoints = parseInt(document.getElementById('dataPointsSlider').value);
+      const noiseLevel = parseInt(document.getElementById('noiseSlider').value) / 100;
+      const outlierCount = parseInt(document.getElementById('outlierSlider').value);
+      const slope = parseInt(document.getElementById('slopeSlider').value) / 50;
+
+      currentData.x = [];
+      currentData.yTrue = [];
+      currentData.yPred = [];
+
+      // Temel veriyi oluştur
+      for (let i = 0; i < dataPoints; i++) {
+        const x = i * 10;
+        const trueY = 50 + slope * x;
+        const noise = (Math.random() - 0.5) * 100 * noiseLevel;
+        const predY = trueY + noise;
+
+        currentData.x.push(x);
+        currentData.yTrue.push(trueY);
+        currentData.yPred.push(predY);
+      }
+
+      // Aykırı değer ekle
+      for (let i = 0; i < outlierCount; i++) {
+        const index = Math.floor(Math.random() * dataPoints);
+        currentData.yPred[index] += (Math.random() > 0.5 ? 1 : -1) * 200;
+      }
+    }
+
+    function createCharts() {
+      const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+      const errorCtx = document.getElementById('errorChart').getContext('2d');
+
+      // Scatter Chart
+      scatterChart = new Chart(scatterCtx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'Gerçek vs Tahmin',
+            data: currentData.x.map((x, i) => ({ x: x, y: currentData.yTrue[i] })),
+            backgroundColor: '#3b82f6',
+            pointRadius: 6
+          }, {
+            label: 'Tahmin Noktaları',
+            data: currentData.x.map((x, i) => ({ x: x, y: currentData.yPred[i] })),
+            backgroundColor: '#ef4444',
+            pointRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: { display: true, text: 'Gerçek ve Tahmin Değerleri Dağılımı' }
+          },
+          scales: {
+            x: { title: { display: true, text: 'Bağımsız Değişken' } },
+            y: { title: { display: true, text: 'Hedef Değişken' } }
+          }
+        }
+      });
+
+      // Error Chart
+      errorChart = new Chart(errorCtx, {
+        type: 'bar',
+        data: {
+          labels: currentData.x.map((_, i) => `Nokta ${i + 1}`),
+          datasets: [{
+            label: 'Hata Miktarı',
+            data: currentData.x.map((_, i) => Math.abs(currentData.yTrue[i] - currentData.yPred[i])),
+            backgroundColor: '#8b5cf6'
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: { display: true, text: 'Her Nokta İçin Mutlak Hata' }
+          },
+          scales: {
+            y: { title: { display: true, text: 'Mutlak Hata' } }
+          }
+        }
+      });
+    }
+
+    function updateLab() {
+      // Slider değerlerini güncelle
+      document.getElementById('noiseValue').textContent = document.getElementById('noiseSlider').value + '%';
+      document.getElementById('dataPointsValue').textContent = document.getElementById('dataPointsSlider').value + ' nokta';
+      document.getElementById('outlierValue').textContent = document.getElementById('outlierSlider').value + ' aykırı';
+
+      const slopeVal = document.getElementById('slopeSlider').value;
+      document.getElementById('slopeValue').textContent =
+        slopeVal < 30 ? 'Düşük' : slopeVal > 70 ? 'Yüksek' : 'Orta';
+
+      generateData();
+      updateCharts();
+      updateMetrics();
+    }
+
+    function updateCharts() {
+      // Scatter chart'ı güncelle
+      scatterChart.data.datasets[0].data = currentData.x.map((x, i) => ({ x: x, y: currentData.yTrue[i] }));
+      scatterChart.data.datasets[1].data = currentData.x.map((x, i) => ({ x: x, y: currentData.yPred[i] }));
+      scatterChart.update();
+
+      // Error chart'ı güncelle
+      errorChart.data.labels = currentData.x.map((_, i) => `Nokta ${i + 1}`);
+      errorChart.data.datasets[0].data = currentData.x.map((_, i) =>
+        Math.abs(currentData.yTrue[i] - currentData.yPred[i]));
+      errorChart.update();
+    }
+
+    function updateMetrics() {
+      const yTrue = currentData.yTrue;
+      const yPred = currentData.yPred;
+
+      // R² hesaplama (basitleştirilmiş)
+      const ssRes = yTrue.reduce((sum, _, i) => sum + Math.pow(yTrue[i] - yPred[i], 2), 0);
+      const ssTot = yTrue.reduce((sum, val) => sum + Math.pow(val - mean(yTrue), 2), 0);
+      const r2 = ssTot === 0 ? 1 : 1 - (ssRes / ssTot);
+
+      // RMSE ve MAE
+      const rmse = Math.sqrt(ssRes / yTrue.length);
+      const mae = yTrue.reduce((sum, _, i) => sum + Math.abs(yTrue[i] - yPred[i]), 0) / yTrue.length;
+
+      // Display değerlerini güncelle
+      document.getElementById('r2Display').textContent = r2.toFixed(3);
+      document.getElementById('rmseDisplay').textContent = rmse.toFixed(1);
+      document.getElementById('maeDisplay').textContent = mae.toFixed(1);
+
+      // Progress barları
+      document.getElementById('r2Bar').style.width = `${Math.max(0, r2) * 100}%`;
+      document.getElementById('rmseBar').style.width = `${Math.min(100, rmse)}%`;
+      document.getElementById('maeBar').style.width = `${Math.min(100, mae)}%`;
+
+      // Yorumları güncelle
+      document.getElementById('r2Interpretation').textContent = getR2Interpretation(r2);
+      document.getElementById('rmseInterpretation').textContent = `Ortalama ±${rmse.toFixed(1)} birim hata`;
+      document.getElementById('maeInterpretation').textContent = `Mutlak ortalama hata: ${mae.toFixed(1)} birim`;
+    }
+
+    function getR2Interpretation(r2) {
+      if (r2 >= 0.9) return 'Mükemmel açıklama gücü';
+      if (r2 >= 0.7) return 'İyi açıklama gücü';
+      if (r2 >= 0.5) return 'Orta açıklama gücü';
+      if (r2 >= 0.3) return 'Zayıf açıklama gücü';
+      return 'Çok zayıf açıklama gücü';
+    }
+
+    function mean(arr) {
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+
+    // Kontrol Fonksiyonları
+    function resetLab() {
+      document.getElementById('noiseSlider').value = 30;
+      document.getElementById('dataPointsSlider').value = 20;
+      document.getElementById('outlierSlider').value = 0;
+      document.getElementById('slopeSlider').value = 50;
+      updateLab();
+    }
+
+    function addPerfectFit() {
+      currentData.yPred = [...currentData.yTrue];
+      updateCharts();
+      updateMetrics();
+    }
+
+    function addRandomNoise() {
+      document.getElementById('noiseSlider').value = 80;
+      updateLab();
+    }
+  </script>
+</body>
+
+</html>

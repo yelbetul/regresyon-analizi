@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4.4: Öğrenme Eğrileri - Overfitting & Underfitting Teşhisi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background: #f7f9fb;
+            scroll-behavior: smooth;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+        }
+
+        .title-grad {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            color: white;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .code {
+            background: #0b1021;
+            color: #e5e7eb;
+            border-radius: .5rem;
+            padding: 1rem;
+            overflow: auto
+        }
+
+        .diagnosis-card {
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .diagnosis-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-extrabold">
+                <a class="text-gray-700 hover:text-black" href="modul4.html">← Modül 4</a>
+            </h1>
+            <nav class="hidden md:flex items-center gap-2">
+                <span class="text-sm bg-purple-100 text-purple-800 px-2 py-1 rounded">4.4</span>
+                <span class="text-lg font-bold text-gray-800">Öğrenme Eğrileri</span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <section class="p-8 card border-l-4 border-purple-600 space-y-8">
+            <!-- Başlık -->
+            <div class="text-center space-y-4">
+                <h2 class="text-3xl font-extrabold title-grad">Öğrenme Eğrileri: Model Teşhis Laboratuvarı</h2>
+                <p class="text-gray-600 max-w-3xl mx-auto">Modelinizin neden iyi/kötü performans gösterdiğini anlamak
+                    için öğrenme eğrilerini kullanın. Overfitting, underfitting ve ideal durumu görsel olarak teşhis
+                    edin.</p>
+            </div>
+
+            <!-- Hızlı Özet -->
+            <div class="p-6 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl border border-purple-200">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">⚡ Hızlı Özet: Neyi Teşhis Edeceğiz?</h3>
+                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-green-600 font-bold">Underfitting</div>
+                        <div class="text-gray-500">Model çok basit</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-blue-600 font-bold">İdeal Durum</div>
+                        <div class="text-gray-500">Mükemmel denge</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-red-600 font-bold">Overfitting</div>
+                        <div class="text-gray-500">Model çok karmaşık</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temel Kavramlar -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="p-6 bg-white rounded-lg border border-green-200">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-green-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Underfitting</h3>
+                    <p class="text-sm text-gray-600 mb-3">Model veriyi öğrenemiyor. Hem training hem validation hataları
+                        yüksek.</p>
+                    <div class="text-xs text-green-600 font-semibold">🔍 Belirtiler: Yüksek bias, düşük variance</div>
+                </div>
+
+                <div class="p-6 bg-white rounded-lg border border-blue-200">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">İdeal Durum</h3>
+                    <p class="text-sm text-gray-600 mb-3">Training ve validation hataları düşük ve birbirine yakın.</p>
+                    <div class="text-xs text-blue-600 font-semibold">🎯 Hedef: Düşük bias, düşük variance</div>
+                </div>
+
+                <div class="p-6 bg-white rounded-lg border border-red-200">
+                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Overfitting</h3>
+                    <p class="text-sm text-gray-600 mb-3">Model training verisini ezberliyor. Training hatası düşük,
+                        validation hatası yüksek.</p>
+                    <div class="text-xs text-red-600 font-semibold">⚠️ Belirtiler: Düşük bias, yüksek variance</div>
+                </div>
+            </div>
+
+            <!-- İnteraktif Öğrenme Eğrileri Demo -->
+            <div class="p-6 card border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🎮 İNTERAKTİF ÖĞRENME EĞRİLERİ LABORATUVARI</h3>
+                <p class="text-gray-600 mb-6">Model karmaşıklığını ve veri miktarını değiştirerek öğrenme eğrilerinin
+                    nasıl değiştiğini görün!</p>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div>
+                        <div class="bg-white border rounded-lg p-4">
+                            <div class="mb-6 grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Model
+                                        Karmaşıklığı</label>
+                                    <select id="complexitySelect" class="w-full p-2 border rounded text-sm">
+                                        <option value="low">Düşük (Underfit)</option>
+                                        <option value="ideal" selected>İdeal</option>
+                                        <option value="high">Yüksek (Overfit)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Veri Miktarı</label>
+                                    <select id="dataSizeSelect" class="w-full p-2 border rounded text-sm">
+                                        <option value="small">Küçük (100 örnek)</option>
+                                        <option value="medium" selected>Orta (1000 örnek)</option>
+                                        <option value="large">Büyük (10000 örnek)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <canvas id="learningCurveChart" width="500" height="300"
+                                class="w-full rounded-lg border border-gray-200"></canvas>
+
+                            <div class="mt-4 flex gap-2">
+                                <button onclick="resetToIdeal()" class="btn-secondary py-2 flex-1">İdeal Duruma
+                                    Getir</button>
+                                <button onclick="analyzeCurrentState()" class="btn-primary py-2 flex-1">Mevcut Durumu
+                                    Analiz Et</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="font-bold text-gray-800 mb-2">📊 CANLI TEŞHİS</h4>
+                            <div id="liveDiagnosis" class="text-sm text-gray-700 space-y-2">
+                                <p>Model parametrelerini değiştirdikçe bu alan otomatik olarak güncellenecek...</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-green-50 rounded-lg">
+                            <h4 class="font-bold text-green-800 mb-2">🎯 UNDERFITTING ÇÖZÜMLERİ</h4>
+                            <ul class="text-sm text-green-700 list-disc list-inside space-y-1">
+                                <li>Daha karmaşık model kullanın (daha yüksek dereceli polinom)</li>
+                                <li>Daha fazla özellik ekleyin</li>
+                                <li>Regularization (düzenlileştirme) azaltın</li>
+                                <li>Model eğitim süresini artırın</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 bg-red-50 rounded-lg">
+                            <h4 class="font-bold text-red-800 mb-2">💡 OVERFITTING ÇÖZÜMLERİ</h4>
+                            <ul class="text-sm text-red-700 list-disc list-inside space-y-1">
+                                <li>Daha fazla veri toplayın</li>
+                                <li>Regularization (Ridge, Lasso) artırın</li>
+                                <li>Model karmaşıklığını azaltın</li>
+                                <li>Feature selection (özellik seçimi) yapın</li>
+                                <li>Early stopping (erken durdurma) kullanın</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bias-Variance Tradeoff -->
+            <div class="p-6 bg-blue-50 rounded-lg border border-blue-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">⚖️ BIAS-VARIANCE TRADEOFF (Ödünleşim)</h3>
+
+                <div class="grid md:grid-cols-2 gap-6 items-center">
+                    <div>
+                        <canvas id="biasVarianceChart" width="400" height="300"
+                            class="w-full bg-white rounded-lg border"></canvas>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-blue-800 mb-2">Bias (Yanlılık) vs Variance (Varyans)</h4>
+                        <div class="space-y-3 text-sm text-blue-700">
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span><strong>Bias:</strong> Modelin basitliğinden kaynaklanan hata. Underfitting'in
+                                    nedeni.</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span><strong>Variance:</strong> Modelin gürültüye duyarlılığı. Overfitting'in
+                                    nedeni.</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span><strong>Toplam Hata = Bias² + Variance + Gürültü</strong></span>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-white rounded border">
+                            <p class="text-sm text-gray-700">
+                                <strong>Altın Kural:</strong> Bias ve Variance arasında denge kurmalısınız.
+                                İkisinin toplamının minimum olduğu nokta ideal model karmaşıklığıdır.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teşhis Rehberi -->
+            <div class="p-6 card border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🏥 MODEL TEŞHİS REHBERİ</h3>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="diagnosis-card p-6 bg-green-50 rounded-lg border-green-300">
+                        <h4 class="font-bold text-green-800 mb-3 text-center">UNDERFITTING</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span><strong>Training Error:</strong> Yüksek</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span><strong>Validation Error:</strong> Yüksek</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span><strong>Fark:</strong> Küçük</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 bg-white rounded border text-xs text-green-700">
+                            <strong>Çözüm:</strong> Modeli daha karmaşık hale getir
+                        </div>
+                    </div>
+
+                    <div class="diagnosis-card p-6 bg-blue-50 rounded-lg border-blue-300">
+                        <h4 class="font-bold text-blue-800 mb-3 text-center">İDEAL</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span><strong>Training Error:</strong> Düşük</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span><strong>Validation Error:</strong> Düşük</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span><strong>Fark:</strong> Küçük</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 bg-white rounded border text-xs text-blue-700">
+                            <strong>Durum:</strong> Mükemmel! Modeli koru
+                        </div>
+                    </div>
+
+                    <div class="diagnosis-card p-6 bg-red-50 rounded-lg border-red-300">
+                        <h4 class="font-bold text-red-800 mb-3 text-center">OVERFITTING</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <span><strong>Training Error:</strong> Çok Düşük</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <span><strong>Validation Error:</strong> Yüksek</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <span><strong>Fark:</strong> Büyük</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 bg-white rounded border text-xs text-red-700">
+                            <strong>Çözüm:</strong> Regularization artır veya daha fazla veri topla
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Python Uygulaması -->
+            <div class="p-6 card border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🐍 PYTHON'DA ÖĞRENME EĞRİLERİ</h3>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-gray-700 mb-2">Scikit-learn ile Öğrenme Eğrileri</h4>
+                        <pre class="code text-xs"><code>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import learning_curve
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import Pipeline
+
+# Pipeline oluştur (polinom regresyon)
+model = Pipeline([
+    ('poly', PolynomialFeatures(degree=3)),  # Karmaşıklığı değiştir
+    ('linear', LinearRegression())
+])
+
+# Öğrenme eğrilerini hesapla
+train_sizes, train_scores, val_scores = learning_curve(
+    model, X, y, 
+    cv=5,  # 5-fold cross-validation
+    scoring='neg_mean_squared_error',
+    train_sizes=np.linspace(0.1, 1.0, 10),
+    n_jobs=-1
+)
+
+# MSE'ye çevir (negatiften pozitife)
+train_scores_mean = -np.mean(train_scores, axis=1)
+val_scores_mean = -np.mean(val_scores, axis=1)
+
+# Görselleştir
+plt.figure(figsize=(10, 6))
+plt.plot(train_sizes, train_scores_mean, 'o-', color='blue', label='Training Error')
+plt.plot(train_sizes, val_scores_mean, 'o-', color='red', label='Validation Error')
+plt.xlabel('Training Set Size')
+plt.ylabel('Mean Squared Error')
+plt.title('Learning Curves')
+plt.legend()
+plt.grid(True)
+plt.show()</code></pre>
+                    </div>
+
+                    <div>
+                        <h4 class="font-bold text-gray-700 mb-2">Manuel Öğrenme Eğrileri</h4>
+                        <pre class="code text-xs"><code>from sklearn.model_selection import train_test_split
+import matplotlib.pyplot as plt
+
+def plot_learning_curves_manual(model, X, y):
+    X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.2)
+    
+    train_errors, val_errors = [], []
+    
+    # Farklı training set boyutları için
+    for m in range(1, len(X_train)):
+        model.fit(X_train[:m], y_train[:m])
+        
+        y_train_predict = model.predict(X_train[:m])
+        y_val_predict = model.predict(X_val)
+        
+        train_errors.append(mean_squared_error(y_train[:m], y_train_predict))
+        val_errors.append(mean_squared_error(y_val, y_val_predict))
+    
+    # Grafik çiz
+    plt.figure(figsize=(10, 6))
+    plt.plot(train_errors, "r-+", linewidth=2, label="Training")
+    plt.plot(val_errors, "b-", linewidth=3, label="Validation")
+    plt.legend()
+    plt.xlabel("Training set size")
+    plt.ylabel("RMSE")
+    plt.grid(True)
+    plt.show()
+
+# Kullanım
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+model = LinearRegression()
+plot_learning_curves_manual(model, X, y)
+
+# Farklı karmaşıklıktaki modelleri karşılaştır
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import Pipeline
+
+# Düşük karmaşıklık
+model_low = Pipeline([
+    ('poly', PolynomialFeatures(degree=1)),
+    ('linear', LinearRegression())
+])
+
+# Yüksek karmaşıklık  
+model_high = Pipeline([
+    ('poly', PolynomialFeatures(degree=10)),
+    ('linear', LinearRegression())
+])
+
+print("Düşük karmaşıklık (Underfitting):")
+plot_learning_curves_manual(model_low, X, y)
+
+print("Yüksek karmaşıklık (Overfitting):")
+plot_learning_curves_manual(model_high, X, y)</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pratik Senaryolar -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="p-6 card border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🔧 PRATİK ÇÖZÜMLER</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-yellow-50 rounded-lg">
+                            <h4 class="font-semibold text-yellow-800 mb-2">Underfitting Görüyorsanız</h4>
+                            <ul class="text-sm text-yellow-700 list-disc list-inside space-y-1">
+                                <li>Polinom derecesini artırın (degree=2,3,4...)</li>
+                                <li>Daha fazla özellik ekleyin</li>
+                                <li>Daha güçlü model kullanın (Random Forest, XGBoost)</li>
+                                <li>Regularization'ı azaltın (alpha küçültün)</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 bg-purple-50 rounded-lg">
+                            <h4 class="font-semibold text-purple-800 mb-2">Overfitting Görüyorsanız</h4>
+                            <ul class="text-sm text-purple-700 list-disc list-inside space-y-1">
+                                <li>Daha fazla veri toplayın</li>
+                                <li>Regularization artırın (Ridge, Lasso)</li>
+                                <li>Model karmaşıklığını azaltın</li>
+                                <li>Feature selection yapın</li>
+                                <li>Early stopping kullanın</li>
+                                <li>Dropout (sinir ağlarında) ekleyin</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 card border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 AKILLI İPUÇLARI</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                            <span><strong>Validation hatası training hatasından çok yüksekse:</strong> Overfitting
+                                var</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <div class="w-2 h-2 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                            <span><strong>İki hata da yüksek ve birbirine yakınsa:</strong> Underfitting var</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                            <span><strong>Eğriler bir noktada birleşiyorsa:</strong> Daha fazla veri işe yaramaz</span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <div class="w-2 h-2 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
+                            <span><strong>Eğriler arasındaki boşluk açılıyorsa:</strong> Daha fazla veri toplayın</span>
+                        </div>
+                        <div class="mt-4 p-3 bg-blue-50 rounded border">
+                            <p class="text-sm text-blue-700">
+                                <strong>Altın Kural:</strong> Öğrenme eğrileri modelinizin "sağlık durumunu" gösterir.
+                                Düzenli olarak kontrol edin ve gerekli ayarlamaları yapın.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Özet -->
+            <div class="p-6 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl border border-purple-200">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">✅ ÖĞRENDİKLERİMİZ</h3>
+                <div class="grid md:grid-cols-2 gap-4 text-sm">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Öğrenme eğrileri overfitting/underfitting'i teşhis eder</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Bias-variance tradeoff model performansını belirler</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>İdeal modelde her iki hata da düşük ve yakındır</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Underfitting: Model basit, hatalar yüksek</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Overfitting: Training hatası düşük, validation yüksek</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Scikit-learn learning_curve ile otomatik analiz</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigasyon -->
+            <div class="flex justify-between pt-6 border-t border-gray-200">
+                <a href="modul4-3.html"
+                    class="px-4 py-2 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center">
+                    ← 4.3 Ridge & Lasso
+                </a>
+                <a href="../modul-5/modul5.html"
+                    class="px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 inline-flex items-center">
+                    Sonraki: Modül 5 Değerlendirme →
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+                <div class="flex flex-wrap gap-3">
+                    <a href="../../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+                    <a href="../modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+                    <a href="../modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+                    <a href="../modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+                    <a href="../modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+                    <a href="../modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+                </div>
+                <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Öğrenme Eğrileri Demo
+        const learningCanvas = document.getElementById('learningCurveChart');
+        const learningCtx = learningCanvas.getContext('2d');
+
+        let currentComplexity = 'ideal';
+        let currentDataSize = 'medium';
+
+        // Örnek öğrenme eğrileri verileri
+        const learningCurves = {
+            low: {
+                train: [0.8, 0.75, 0.72, 0.70, 0.69, 0.68, 0.67, 0.66, 0.65, 0.64],
+                val: [0.82, 0.78, 0.75, 0.73, 0.72, 0.71, 0.70, 0.69, 0.68, 0.67]
+            },
+            ideal: {
+                train: [0.6, 0.45, 0.35, 0.28, 0.24, 0.21, 0.19, 0.17, 0.16, 0.15],
+                val: [0.65, 0.48, 0.38, 0.32, 0.28, 0.25, 0.23, 0.21, 0.20, 0.19]
+            },
+            high: {
+                train: [0.3, 0.15, 0.10, 0.08, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01],
+                val: [0.7, 0.5, 0.4, 0.35, 0.32, 0.30, 0.29, 0.28, 0.28, 0.28]
+            }
+        };
+
+        const dataSizes = {
+            small: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+            medium: [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000],
+            large: [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
+        };
+
+        function drawLearningCurves() {
+            learningCtx.clearRect(0, 0, learningCanvas.width, learningCanvas.height);
+
+            const curves = learningCurves[currentComplexity];
+            const sizes = dataSizes[currentDataSize];
+
+            // Arka plan
+            learningCtx.fillStyle = '#f8fafc';
+            learningCtx.fillRect(0, 0, learningCanvas.width, learningCanvas.height);
+
+            // Eksenler
+            learningCtx.strokeStyle = '#d1d5db';
+            learningCtx.lineWidth = 1;
+
+            // Y ekseni
+            learningCtx.beginPath();
+            learningCtx.moveTo(50, 20);
+            learningCtx.lineTo(50, learningCanvas.height - 30);
+            learningCtx.stroke();
+
+            // X ekseni
+            learningCtx.beginPath();
+            learningCtx.moveTo(50, learningCanvas.height - 30);
+            learningCtx.lineTo(learningCanvas.width - 30, learningCanvas.height - 30);
+            learningCtx.stroke();
+
+            // Training eğrisi (mavi)
+            learningCtx.strokeStyle = '#3b82f6';
+            learningCtx.lineWidth = 3;
+            learningCtx.beginPath();
+            curves.train.forEach((error, index) => {
+                const x = 50 + (index / (curves.train.length - 1)) * (learningCanvas.width - 80);
+                const y = 20 + (error / 1) * (learningCanvas.height - 50);
+                if (index === 0) {
+                    learningCtx.moveTo(x, y);
+                } else {
+                    learningCtx.lineTo(x, y);
+                }
+            });
+            learningCtx.stroke();
+
+            // Validation eğrisi (kırmızı)
+            learningCtx.strokeStyle = '#ef4444';
+            learningCtx.lineWidth = 3;
+            learningCtx.beginPath();
+            curves.val.forEach((error, index) => {
+                const x = 50 + (index / (curves.val.length - 1)) * (learningCanvas.width - 80);
+                const y = 20 + (error / 1) * (learningCanvas.height - 50);
+                if (index === 0) {
+                    learningCtx.moveTo(x, y);
+                } else {
+                    learningCtx.lineTo(x, y);
+                }
+            });
+            learningCtx.stroke();
+
+            // Noktalar
+            curves.train.forEach((error, index) => {
+                const x = 50 + (index / (curves.train.length - 1)) * (learningCanvas.width - 80);
+                const y = 20 + (error / 1) * (learningCanvas.height - 50);
+
+                learningCtx.fillStyle = '#3b82f6';
+                learningCtx.beginPath();
+                learningCtx.arc(x, y, 4, 0, 2 * Math.PI);
+                learningCtx.fill();
+            });
+
+            curves.val.forEach((error, index) => {
+                const x = 50 + (index / (curves.val.length - 1)) * (learningCanvas.width - 80);
+                const y = 20 + (error / 1) * (learningCanvas.height - 50);
+
+                learningCtx.fillStyle = '#ef4444';
+                learningCtx.beginPath();
+                learningCtx.arc(x, y, 4, 0, 2 * Math.PI);
+                learningCtx.fill();
+            });
+
+            // Etiketler
+            learningCtx.fillStyle = '#374151';
+            learningCtx.font = '12px Arial';
+            learningCtx.textAlign = 'center';
+            learningCtx.fillText('Training Error', 100, 15);
+            learningCtx.fillText('Validation Error', learningCanvas.width - 100, 15);
+
+            learningCtx.textAlign = 'center';
+            learningCtx.fillText('Training Set Size', learningCanvas.width / 2, learningCanvas.height - 10);
+
+            learningCtx.textAlign = 'right';
+            learningCtx.fillText('Error', 45, 25);
+
+            // Canlı teşhisi güncelle
+            updateLiveDiagnosis();
+        }
+
+        function updateLiveDiagnosis() {
+            const diagnosis = document.getElementById('liveDiagnosis');
+            const curves = learningCurves[currentComplexity];
+
+            const finalTrainError = curves.train[curves.train.length - 1];
+            const finalValError = curves.val[curves.val.length - 1];
+            const gap = finalValError - finalTrainError;
+
+            let diagnosisText = '';
+            let diagnosisColor = '';
+
+            if (currentComplexity === 'low') {
+                diagnosisText = `🔍 UNDERFITTING TESPİT EDİLDİ<br>
+                        • Training Error: ${finalTrainError.toFixed(3)}<br>
+                        • Validation Error: ${finalValError.toFixed(3)}<br>
+                        • İki hata da yüksek ve birbirine yakın<br>
+                        <strong>Çözüm:</strong> Model karmaşıklığını artırın`;
+                diagnosisColor = 'text-green-700 bg-green-50';
+            } else if (currentComplexity === 'ideal') {
+                diagnosisText = `✅ İDEAL DURUM<br>
+                        • Training Error: ${finalTrainError.toFixed(3)}<br>
+                        • Validation Error: ${finalValError.toFixed(3)}<br>
+                        • İki hata da düşük ve birbirine yakın<br>
+                        <strong>Durum:</strong> Mükemmel denge!`;
+                diagnosisColor = 'text-blue-700 bg-blue-50';
+            } else {
+                diagnosisText = `⚠️ OVERFITTING TESPİT EDİLDİ<br>
+                        • Training Error: ${finalTrainError.toFixed(3)}<br>
+                        • Validation Error: ${finalValError.toFixed(3)}<br>
+                        • Büyük gap var: ${gap.toFixed(3)}<br>
+                        <strong>Çözüm:</strong> Regularization artırın veya daha fazla veri toplayın`;
+                diagnosisColor = 'text-red-700 bg-red-50';
+            }
+
+            diagnosis.innerHTML = `<div class="p-3 rounded border ${diagnosisColor}">${diagnosisText}</div>`;
+        }
+
+        function resetToIdeal() {
+            document.getElementById('complexitySelect').value = 'ideal';
+            document.getElementById('dataSizeSelect').value = 'medium';
+            currentComplexity = 'ideal';
+            currentDataSize = 'medium';
+            drawLearningCurves();
+        }
+
+        function analyzeCurrentState() {
+            updateLiveDiagnosis();
+        }
+
+        // Bias-Variance Chart
+        const biasVarianceCanvas = document.getElementById('biasVarianceChart');
+        const biasVarianceCtx = biasVarianceCanvas.getContext('2d');
+
+        function drawBiasVarianceChart() {
+            biasVarianceCtx.clearRect(0, 0, biasVarianceCanvas.width, biasVarianceCanvas.height);
+
+            // Basit bir bias-variance tradeoff grafiği
+            const complexity = ['Çok Basit', 'Basit', 'İdeal', 'Karmaşık', 'Çok Karmaşık'];
+            const bias = [0.8, 0.6, 0.3, 0.1, 0.05];
+            const variance = [0.1, 0.2, 0.3, 0.6, 0.9];
+            const totalError = bias.map((b, i) => b + variance[i]);
+
+            const maxError = Math.max(...totalError);
+            const barWidth = (biasVarianceCanvas.width - 100) / complexity.length;
+
+            complexity.forEach((label, index) => {
+                const x = 60 + index * barWidth;
+                const biasHeight = (bias[index] / maxError) * (biasVarianceCanvas.height - 80);
+                const varianceHeight = (variance[index] / maxError) * (biasVarianceCanvas.height - 80);
+
+                // Bias (yeşil)
+                biasVarianceCtx.fillStyle = '#10b981';
+                biasVarianceCtx.fillRect(x, biasVarianceCanvas.height - 40 - biasHeight, barWidth - 10, biasHeight);
+
+                // Variance (kırmızı)
+                biasVarianceCtx.fillStyle = '#ef4444';
+                biasVarianceCtx.fillRect(x, biasVarianceCanvas.height - 40 - biasHeight - varianceHeight, barWidth - 10, varianceHeight);
+
+                // Etiket
+                biasVarianceCtx.fillStyle = '#374151';
+                biasVarianceCtx.font = '10px Arial';
+                biasVarianceCtx.textAlign = 'center';
+                biasVarianceCtx.save();
+                biasVarianceCtx.translate(x + (barWidth - 10) / 2, biasVarianceCanvas.height - 25);
+                biasVarianceCtx.rotate(-Math.PI / 4);
+                biasVarianceCtx.fillText(label, 0, 0);
+                biasVarianceCtx.restore();
+            });
+
+            // Açıklama
+            biasVarianceCtx.fillStyle = '#10b981';
+            biasVarianceCtx.fillRect(60, 20, 10, 10);
+            biasVarianceCtx.fillStyle = '#374151';
+            biasVarianceCtx.textAlign = 'left';
+            biasVarianceCtx.fillText('Bias²', 75, 28);
+
+            biasVarianceCtx.fillStyle = '#ef4444';
+            biasVarianceCtx.fillRect(60, 35, 10, 10);
+            biasVarianceCtx.fillStyle = '#374151';
+            biasVarianceCtx.fillText('Variance', 75, 43);
+        }
+
+        // Event listeners
+        document.getElementById('complexitySelect').addEventListener('change', function (e) {
+            currentComplexity = e.target.value;
+            drawLearningCurves();
+        });
+
+        document.getElementById('dataSizeSelect').addEventListener('change', function (e) {
+            currentDataSize = e.target.value;
+            drawLearningCurves();
+        });
+
+        // İlk çizimleri yap
+        drawLearningCurves();
+        drawBiasVarianceChart();
+    </script>
+</body>
+
+</html>

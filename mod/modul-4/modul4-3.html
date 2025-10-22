@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4.3: Ridge & Lasso - Düzenlileştirme Teknikleri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background: #f7f9fb;
+            scroll-behavior: smooth;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+        }
+
+        .title-grad {
+            background: linear-gradient(90deg, #ef4444, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #ef4444, #f59e0b);
+            color: white;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .code {
+            background: #0b1021;
+            color: #e5e7eb;
+            border-radius: .5rem;
+            padding: 1rem;
+            overflow: auto
+        }
+
+        .coefficient-bar {
+            transition: all 0.3s ease;
+            height: 20px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-extrabold">
+                <a class="text-gray-700 hover:text-black" href="modul4.html">← Modül 4</a>
+            </h1>
+            <nav class="hidden md:flex items-center gap-2">
+                <span class="text-sm bg-red-100 text-red-800 px-2 py-1 rounded">4.3</span>
+                <span class="text-lg font-bold text-gray-800">Ridge & Lasso</span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <section class="p-8 card border-l-4 border-red-600 space-y-8">
+            <!-- Başlık -->
+            <div class="text-center space-y-4">
+                <h2 class="text-3xl font-extrabold title-grad">Ridge & Lasso: Aşırı Uyumu Kontrol Etme</h2>
+                <p class="text-gray-600 max-w-3xl mx-auto">Düzenlileştirme teknikleri ile modelinizin aşırı uyum
+                    (overfitting) yapmasını engelleyin. Ridge (L2) ve Lasso (L1) farklarını interaktif olarak keşfedin.
+                </p>
+            </div>
+
+            <!-- Hızlı Özet -->
+            <div class="p-6 bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl border border-red-200">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">⚡ Hızlı Özet: Ridge vs Lasso</h3>
+                <div class="grid md:grid-cols-3 gap-4 text-sm">
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-red-600 font-bold">OLS (Normal)</div>
+                        <div class="text-gray-500">Hiç düzenlileştirme yok</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-orange-600 font-bold">Ridge (L2)</div>
+                        <div class="text-gray-500">Katsayıları küçültür</div>
+                    </div>
+                    <div class="text-center p-3 bg-white rounded-lg">
+                        <div class="text-amber-600 font-bold">Lasso (L1)</div>
+                        <div class="text-gray-500">Değişken seçimi yapar</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temel Kavramlar -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="p-6 bg-white rounded-lg border border-red-200">
+                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">OLS (Normal Regresyon)</h3>
+                    <p class="text-sm text-gray-600">Sadece hata karelerini minimize eder. Aşırı uyuma yatkındır.</p>
+                    <div class="mt-2 text-xs text-red-600 font-semibold">min Σ(y - ŷ)²</div>
+                </div>
+
+                <div class="p-6 bg-white rounded-lg border border-orange-200">
+                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Ridge (L2 Düzenlileştirme)</h3>
+                    <p class="text-sm text-gray-600">Katsayıların karelerini cezalandırır. Tüm değişkenleri tutar.</p>
+                    <div class="mt-2 text-xs text-orange-600 font-semibold">min Σ(y - ŷ)² + αΣβ²</div>
+                </div>
+
+                <div class="p-6 bg-white rounded-lg border border-amber-200">
+                    <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-600" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Lasso (L1 Düzenlileştirme)</h3>
+                    <p class="text-sm text-gray-600">Katsayıların mutlak değerlerini cezalandırır. Değişken seçimi
+                        yapar.</p>
+                    <div class="mt-2 text-xs text-amber-600 font-semibold">min Σ(y - ŷ)² + αΣ|β|</div>
+                </div>
+            </div>
+
+            <!-- Matematiksel Formüller -->
+            <div class="p-6 card border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">📐 MATEMATİKSEL TEMEL</h3>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="p-4 bg-red-50 rounded-lg">
+                        <h4 class="font-bold text-red-700 mb-2">OLS (En Küçük Kareler)</h4>
+                        <div class="text-sm font-mono bg-white p-3 rounded border text-center">
+                            min Σ(yᵢ - ŷᵢ)²
+                        </div>
+                        <p class="text-xs text-red-600 mt-2">Sadece hataları minimize eder</p>
+                    </div>
+
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <h4 class="font-bold text-orange-700 mb-2">Ridge (L2)</h4>
+                        <div class="text-sm font-mono bg-white p-3 rounded border text-center">
+                            min Σ(yᵢ - ŷᵢ)² + αΣβⱼ²
+                        </div>
+                        <p class="text-xs text-orange-600 mt-2">Katsayı karelerini cezalandırır</p>
+                    </div>
+
+                    <div class="p-4 bg-amber-50 rounded-lg">
+                        <h4 class="font-bold text-amber-700 mb-2">Lasso (L1)</h4>
+                        <div class="text-sm font-mono bg-white p-3 rounded border text-center">
+                            min Σ(yᵢ - ŷᵢ)² + αΣ|βⱼ|
+                        </div>
+                        <p class="text-xs text-amber-600 mt-2">Katsayı mutlak değerlerini cezalandırır</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <h4 class="font-bold text-blue-700 mb-2">α (Alpha) Parametresi</h4>
+                    <p class="text-sm text-blue-700">
+                        <strong>α = 0:</strong> OLS ile aynı (düzenlileştirme yok)<br>
+                        <strong>α → ∞:</strong> Tüm katsayılar sıfıra gider<br>
+                        <strong>Optimal α:</strong> Cross-validation ile bulunur
+                    </p>
+                </div>
+            </div>
+
+            <!-- İnteraktif Demo -->
+            <div class="p-6 card border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🎮 İNTERAKTİF RIDGE & LASSO DEMOSU</h3>
+                <p class="text-gray-600 mb-6">Alpha değerini değiştirerek Ridge ve Lasso'nun katsayıları nasıl
+                    etkilediğini görün!</p>
+
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div>
+                        <div class="bg-white border rounded-lg p-4">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Alpha Değeri: <span
+                                        id="alphaValue">1.0</span></label>
+                                <input type="range" id="alphaSlider" min="0" max="10" step="0.1" value="1.0"
+                                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>0 (OLS)</span>
+                                    <span>5</span>
+                                    <span>10 (Güçlü)</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Yöntem:</label>
+                                <div class="flex gap-4">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="method" value="ridge" checked class="text-orange-600">
+                                        <span class="ml-2">Ridge (L2)</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="method" value="lasso" class="text-amber-600">
+                                        <span class="ml-2">Lasso (L1)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <canvas id="coefficientChart" width="500" height="300"
+                                class="w-full rounded-lg border border-gray-200"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="p-4 bg-orange-50 rounded-lg">
+                            <h4 class="font-bold text-orange-800 mb-2">📊 Katsayı Değişimleri</h4>
+                            <div class="space-y-2 text-sm" id="coefficientValues">
+                                <!-- Katsayı değerleri buraya dinamik olarak eklenecek -->
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-red-50 rounded-lg">
+                            <h4 class="font-bold text-red-800 mb-2">🎯 Ridge (L2) Özellikleri</h4>
+                            <ul class="text-sm text-red-700 list-disc list-inside space-y-1">
+                                <li>Tüm değişkenleri modelde tutar</li>
+                                <li>Katsayıları sıfıra yaklaştırır ama tam sıfır yapmaz</li>
+                                <li>Çoklu doğrusallık (multicollinearity) problemlerinde iyidir</li>
+                                <li>Tüm değişkenlerin önemli olduğu durumlarda kullanılır</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 bg-amber-50 rounded-lg">
+                            <h4 class="font-bold text-amber-800 mb-2">💡 Lasso (L1) Özellikleri</h4>
+                            <ul class="text-sm text-amber-700 list-disc list-inside space-y-1">
+                                <li>Değişken seçimi yapar (bazı katsayıları tam sıfır yapar)</li>
+                                <li>Özellikle çok sayıda değişken olduğunda kullanışlıdır</li>
+                                <li>Daha yorumlanabilir modeller oluşturur</li>
+                                <li>Feature selection (özellik seçimi) için idealdir</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gerçek Hayat Örnekleri -->
+            <div class="p-6 bg-green-50 rounded-lg border border-green-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🏠 GERÇEK HAYAT ÖRNEKLERİ</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-green-700 mb-2">📈 Ev Fiyat Tahmini</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="p-3 bg-white rounded border">
+                                <strong>Değişkenler:</strong> 50+ özellik (metrekare, oda sayısı, konum, vs.)<br>
+                                <strong>Problem:</strong> Çok fazla değişken, bazıları gereksiz<br>
+                                <strong>Çözüm:</strong> <strong>Lasso</strong> kullan → önemli 15-20 değişken seçilsin
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-blue-700 mb-2">🛒 Müşteri Segmentasyonu</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="p-3 bg-white rounded border">
+                                <strong>Değişkenler:</strong> 20 demografik özellik<br>
+                                <strong>Problem:</strong> Tüm değişkenler önemli ama çoklu doğrusallık var<br>
+                                <strong>Çözüm:</strong> <strong>Ridge</strong> kullan → tüm değişkenleri koru ama
+                                katsayıları stabilize et
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Python Uygulaması -->
+            <div class="p-6 card border border-gray-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🐍 PYTHON'DA RIDGE & LASSO</h3>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-gray-700 mb-2">Temel Kullanım</h4>
+                        <pre class="code text-xs"><code>from sklearn.linear_model import Ridge, Lasso
+from sklearn.model_selection import cross_val_score
+import numpy as np
+
+# Veri hazırlığı
+X = ...  # Özellikler
+y = ...  # Hedef değişken
+
+# Ridge Regresyon
+ridge = Ridge(alpha=1.0)
+ridge_scores = cross_val_score(ridge, X, y, cv=5, scoring='r2')
+print(f"Ridge CV R²: {np.mean(ridge_scores):.3f}")
+
+# Lasso Regresyon
+lasso = Lasso(alpha=0.1)
+lasso_scores = cross_val_score(lasso, X, y, cv=5, scoring='r2')
+print(f"Lasso CV R²: {np.mean(lasso_scores):.3f}")
+
+# Katsayıları inceleme
+ridge.fit(X, y)
+lasso.fit(X, y)
+
+print("Ridge katsayıları:", ridge.coef_)
+print("Lasso katsayıları:", lasso.coef_)
+print("Lasso sıfır katsayı sayısı:", np.sum(lasso.coef_ == 0))</code></pre>
+                    </div>
+
+                    <div>
+                        <h4 class="font-bold text-gray-700 mb-2">Alpha Optimizasyonu</h4>
+                        <pre class="code text-xs"><code>from sklearn.linear_model import RidgeCV, LassoCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+
+# Alpha değerleri grid'i
+alphas = [0.001, 0.01, 0.1, 1, 10, 100, 1000]
+
+# Pipeline ile standardizasyon + model
+ridge_pipe = Pipeline([
+    ('scaler', StandardScaler()),
+    ('ridge', RidgeCV(alphas=alphas, cv=5))
+])
+
+lasso_pipe = Pipeline([
+    ('scaler', StandardScaler()),
+    ('lasso', LassoCV(alphas=alphas, cv=5, max_iter=10000))
+])
+
+# Eğitim
+ridge_pipe.fit(X_train, y_train)
+lasso_pipe.fit(X_train, y_train)
+
+# En iyi alpha değerleri
+print(f"En iyi Ridge alpha: {ridge_pipe.named_steps['ridge'].alpha_}")
+print(f"En iyi Lasso alpha: {lasso_pipe.named_steps['lasso'].alpha_}")
+
+# Katsayı analizi
+ridge_coef = ridge_pipe.named_steps['ridge'].coef_
+lasso_coef = lasso_pipe.named_steps['lasso'].coef_
+
+print(f"Lasso sıfır olmayan katsayılar: {np.sum(lasso_coef != 0)}")
+print(f"Ridge sıfır olmayan katsayılar: {np.sum(ridge_coef != 0)}")
+
+# Önemli değişkenleri bulma (Lasso için)
+important_features = np.where(lasso_coef != 0)[0]
+print("Önemli değişken indeksleri:", important_features)</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Karar Rehberi -->
+            <div class="p-6 bg-purple-50 rounded-lg border border-purple-200">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 HANGİSİNİ SEÇMELİ?</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-orange-700 mb-3">RIDGE (L2) Kullanın Eğer:</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Tüm değişkenler önemli ve hepsini korumak istiyorsanız</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Çoklu doğrusallık (multicollinearity) problemi varsa</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Değişken sayısı çok fazla değilse</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-orange-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Katsayıların sıfıra gitmesini değil, küçülmesini istiyorsanız</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-amber-700 mb-3">LASSO (L1) Kullanın Eğer:</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Değişken seçimi yapmak istiyorsanız</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Çok fazla değişken varsa ve sadece önemlilerini seçmek istiyorsanız</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Daha yorumlanabilir, sade bir model istiyorsanız</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <div class="w-2 h-2 bg-amber-500 rounded-full mt-2 flex-shrink-0"></div>
+                                <span>Bazı değişkenlerin tamamen elenmesini istiyorsanız</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 p-4 bg-blue-50 rounded border border-blue-200">
+                    <p class="text-sm text-blue-700">
+                        <strong>İpucu:</strong> Her ikisini de deneyin ve cross-validation skorlarına göre karar verin.
+                        Bazen <strong>ElasticNet</strong> (L1 + L2 kombinasyonu) en iyi sonucu verebilir.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Özet -->
+            <div class="p-6 bg-gradient-to-r from-red-50 to-orange-50 rounded-2xl border border-red-200">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">✅ ÖĞRENDİKLERİMİZ</h3>
+                <div class="grid md:grid-cols-2 gap-4 text-sm">
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Ridge katsayıları küçültür, Lasso değişken seçimi yapar</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Alpha parametresi düzenlileştirme gücünü kontrol eder</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Optimal alpha cross-validation ile bulunur</span>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Ridge çoklu doğrusallıkta, Lasso feature selection'da iyidir</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Veri standardizasyonu düzenlileştirme için önemlidir</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span>Her iki yöntem de overfitting'i azaltır</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigasyon -->
+            <div class="flex justify-between pt-6 border-t border-gray-200">
+                <a href="modul4-2.html"
+                    class="px-4 py-2 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center">
+                    ← 4.2 Eğitim & Doğrulama
+                </a>
+                <a href="modul4-4.html"
+                    class="px-4 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 inline-flex items-center">
+                    Sonraki: 4.4 Öğrenme Eğrileri →
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+                <div class="flex flex-wrap gap-3">
+                    <a href="../../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+                    <a href="../modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+                    <a href="../modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+                    <a href="../modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+                    <a href="../modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+                    <a href="../modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+                </div>
+                <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Ridge & Lasso Demo
+        const coeffCanvas = document.getElementById('coefficientChart');
+        const coeffCtx = coeffCanvas.getContext('2d');
+
+        let currentAlpha = 1.0;
+        let currentMethod = 'ridge';
+
+        // Örnek katsayılar (gerçek hayattaki gibi)
+        const baseCoefficients = [2.5, -1.8, 0.8, -0.3, 1.2, -0.9, 0.5, -1.1, 0.7, -0.4];
+        const featureNames = ['Metrekare', 'Oda Sayısı', 'Bina Yaşı', 'Kat', 'Isıtma', 'Semt_A', 'Semt_B', 'Park', 'Okul', 'Alışveriş'];
+
+        function calculateRegularizedCoefficients(alpha, method) {
+            return baseCoefficients.map(coef => {
+                if (method === 'ridge') {
+                    // Ridge: coef / (1 + alpha)
+                    return coef / (1 + alpha);
+                } else {
+                    // Lasso: soft-thresholding
+                    if (Math.abs(coef) <= alpha) {
+                        return 0;
+                    } else if (coef > 0) {
+                        return coef - alpha;
+                    } else {
+                        return coef + alpha;
+                    }
+                }
+            });
+        }
+
+        function drawCoefficientChart() {
+            coeffCtx.clearRect(0, 0, coeffCanvas.width, coeffCanvas.height);
+
+            const coefficients = calculateRegularizedCoefficients(currentAlpha, currentMethod);
+            const maxCoeff = Math.max(...baseCoefficients.map(Math.abs));
+            const barWidth = (coeffCanvas.width - 100) / coefficients.length;
+
+            // Arka plan
+            coeffCtx.fillStyle = '#f8fafc';
+            coeffCtx.fillRect(0, 0, coeffCanvas.width, coeffCanvas.height);
+
+            // Eksen çizgisi
+            coeffCtx.strokeStyle = '#d1d5db';
+            coeffCtx.lineWidth = 1;
+            coeffCtx.beginPath();
+            coeffCtx.moveTo(50, coeffCanvas.height / 2);
+            coeffCtx.lineTo(coeffCanvas.width - 50, coeffCanvas.height / 2);
+            coeffCtx.stroke();
+
+            // Katsayı çubukları
+            coefficients.forEach((coef, index) => {
+                const x = 60 + index * barWidth;
+                const height = (Math.abs(coef) / maxCoeff) * (coeffCanvas.height / 2 - 30);
+                const y = coef >= 0 ? coeffCanvas.height / 2 - height : coeffCanvas.height / 2;
+
+                if (coef === 0) {
+                    // Sıfır katsayılar (sadece Lasso'da)
+                    coeffCtx.fillStyle = '#6b7280';
+                    coeffCtx.fillRect(x, coeffCanvas.height / 2 - 2, barWidth - 10, 4);
+                } else {
+                    // Pozitif/Negatif katsayılar
+                    coeffCtx.fillStyle = coef >= 0 ? '#10b981' : '#ef4444';
+                    coeffCtx.fillRect(x, y, barWidth - 10, height);
+                }
+
+                // Değişken isimleri
+                coeffCtx.fillStyle = '#374151';
+                coeffCtx.font = '10px Arial';
+                coeffCtx.textAlign = 'center';
+                coeffCtx.save();
+                coeffCtx.translate(x + (barWidth - 10) / 2, coeffCanvas.height - 20);
+                coeffCtx.rotate(-Math.PI / 4);
+                coeffCtx.fillText(featureNames[index], 0, 0);
+                coeffCtx.restore();
+            });
+
+            // Katsayı değerlerini güncelle
+            updateCoefficientValues(coefficients);
+        }
+
+        function updateCoefficientValues(coefficients) {
+            const container = document.getElementById('coefficientValues');
+            container.innerHTML = '';
+
+            coefficients.forEach((coef, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = featureNames[index];
+                nameSpan.className = 'text-gray-700';
+
+                const valueSpan = document.createElement('span');
+                valueSpan.className = coef === 0 ? 'text-gray-500 font-mono' :
+                    coef > 0 ? 'text-green-600 font-mono' : 'text-red-600 font-mono';
+                valueSpan.textContent = coef === 0 ? '0.000' : coef.toFixed(3);
+
+                div.appendChild(nameSpan);
+                div.appendChild(valueSpan);
+                container.appendChild(div);
+            });
+
+            // Sıfır katsayı sayısını göster
+            const zeroCount = coefficients.filter(coef => coef === 0).length;
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'mt-2 p-2 bg-white rounded border text-xs';
+            infoDiv.innerHTML = `<strong>Toplam ${zeroCount} değişken sıfırlandı</strong> (${currentMethod === 'lasso' ? 'Lasso feature selection' : 'Ridge küçültme'})`;
+            container.appendChild(infoDiv);
+        }
+
+        // Event listeners
+        document.getElementById('alphaSlider').addEventListener('input', function (e) {
+            currentAlpha = parseFloat(e.target.value);
+            document.getElementById('alphaValue').textContent = currentAlpha.toFixed(1);
+            drawCoefficientChart();
+        });
+
+        document.querySelectorAll('input[name="method"]').forEach(radio => {
+            radio.addEventListener('change', function (e) {
+                currentMethod = e.target.value;
+                drawCoefficientChart();
+            });
+        });
+
+        // İlk çizimi yap
+        drawCoefficientChart();
+    </script>
+</body>
+
+</html>

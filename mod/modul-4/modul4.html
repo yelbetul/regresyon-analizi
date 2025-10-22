@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modül 4: Model Oluşturma ve Eğitim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    body {
+      font-family: Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #f7f9fb;
+      scroll-behavior: smooth;
+    }
+
+    .card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+    }
+
+    .title-grad {
+      background: linear-gradient(90deg, #8b5cf6, #0ea5e9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #8b5cf6, #0ea5e9);
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .module-card {
+      transition: all 0.3s ease;
+      border-top: 4px solid;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .module-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: inherit;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+  </style>
+
+</head>
+
+<body class="text-gray-800">
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur shadow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+      <h1 class="text-xl font-extrabold">
+        <a class="text-gray-700 hover:text-black flex items-center gap-2" href="../modul-3/modul3.html">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 3: Veri Hazırlığı
+        </a>
+      </h1>
+      <nav class="hidden md:flex items-center gap-4">
+        <div class="flex items-center gap-2 bg-violet-100 px-3 py-1 rounded-full">
+          <div class="w-2 h-2 bg-violet-600 rounded-full"></div>
+          <span class="text-sm font-semibold text-violet-800">Adım 4/5</span>
+        </div>
+        <span class="text-lg font-bold text-gray-800">Model Oluşturma ve Eğitim</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <section class="p-8 card border-l-4 border-violet-600 space-y-8">
+      <!-- Hero Section -->
+      <div class="text-center space-y-6">
+        <div class="inline-flex items-center gap-2 bg-gradient-to-r from-violet-100 to-blue-100 px-4 py-2 rounded-full">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-violet-600" viewBox="0 0 20 20"
+            fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z"
+              clip-rule="evenodd" />
+          </svg>
+          <span class="text-sm font-semibold text-violet-700">Matematiksel Modelleme</span>
+        </div>
+        <h2 class="text-4xl md:text-5xl font-extrabold title-grad">Modül 4: Makine Öğreniminin Kalbi</h2>
+        <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          Artık <strong>veriniz hazır</strong>, sıra <strong>matematiksel modeli</strong> kurmada! Bu modülde, makine
+          öğreniminin
+          temel taşlarını interaktif demo'larla ve gerçek hayat örnekleriyle öğreneceksiniz.
+        </p>
+      </div>
+
+      <!-- İlerleme Göstergesi -->
+      <div class="p-6 bg-gradient-to-r from-violet-50 to-blue-50 rounded-2xl border border-violet-200">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-gray-800">🎯 Modül Hedefleri</h3>
+          <div class="flex items-center gap-2">
+            <div class="w-32 bg-white rounded-full h-2">
+              <div class="bg-violet-600 h-2 rounded-full" style="width: 0%"></div>
+            </div>
+            <span class="text-sm text-gray-600">0/4 tamamlandı</span>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-4 gap-4 text-sm">
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-violet-600 font-bold">OLS</div>
+            <div class="text-gray-500">En Küçük Kareler</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-blue-600 font-bold">Train/Val/Test</div>
+            <div class="text-gray-500">Veri Bölme</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-green-600 font-bold">Regularization</div>
+            <div class="text-gray-500">Ridge & Lasso</div>
+          </div>
+          <div class="text-center p-3 bg-white rounded-lg">
+            <div class="text-amber-600 font-bold">Learning Curves</div>
+            <div class="text-gray-500">Öğrenme Eğrileri</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hızlı Başlangıç Demo -->
+      <div class="p-6 card border border-gray-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">⚡ Hızlı Gösteri: OLS Nasıl Çalışır?</h3>
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+          <div>
+            <canvas id="quickDemo" width="500" height="300" class="w-full rounded-lg border border-gray-200"></canvas>
+            <div class="mt-4 flex gap-2 justify-center">
+              <button onclick="addRandomPoint()"
+                class="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm hover:bg-blue-200">
+                + Nokta Ekle
+              </button>
+              <button onclick="resetPoints()"
+                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">
+                Sıfırla
+              </button>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div class="p-4 bg-green-50 rounded-lg">
+              <h4 class="font-bold text-green-800 mb-2">🎯 OLS'in Amacı</h4>
+              <p class="text-sm text-green-700">
+                <strong>En Küçük Kareler Yöntemi</strong>, veri noktalarına en yakın çizgiyi bulur.
+                Her noktanın çizgiden uzaklığının <strong>karelerinin toplamını minimize</strong> eder.
+              </p>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-lg">
+              <h4 class="font-bold text-blue-800 mb-2">📈 Gerçek Hayat Örneği</h4>
+              <p class="text-sm text-blue-700">
+                <strong>Ev Fiyat Tahmini:</strong> Metrekare (X) ve Fiyat (Y) ilişkisini modellemek.
+                OLS bize "metrekare arttıkça fiyatın ne kadar artacağını" söyler.
+              </p>
+            </div>
+            <div class="p-4 bg-purple-50 rounded-lg">
+              <h4 class="font-bold text-purple-800 mb-2">💡 İpuçları</h4>
+              <ul class="text-sm text-purple-700 list-disc list-inside space-y-1">
+                <li>Noktaları sürükleyerek çizginin nasıl değiştiğini görün</li>
+                <li>Daha fazla nokta = daha kararlı tahmin</li>
+                <li>Aykırı değerler (outliers) modeli etkiler</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modül Kartları -->
+      <div class="space-y-6">
+        <h3 class="text-2xl font-bold text-gray-800 text-center">📚 Modül İçeriği</h3>
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- 4.1 OLS -->
+          <a href="modul4-1.html" class="module-card p-6 bg-white border-t-violet-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-violet-100 rounded-lg flex items-center justify-center group-hover:bg-violet-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-violet-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-violet-100 text-violet-800 px-2 py-1 rounded">Temel</span>
+            </div>
+            <h3 class="text-xl font-bold text-violet-700 mb-2">4.1. OLS Temelleri</h3>
+            <p class="text-sm text-gray-600 mb-4">En Küçük Kareler Yöntemi'nin matematiği ve sezgisel anlatımı</p>
+            <div class="flex items-center justify-between">
+              <span class="text-violet-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-violet-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-violet-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-violet-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+
+          <!-- 4.2 Eğitim & Doğrulama -->
+          <a href="modul4-2.html" class="module-card p-6 bg-white border-t-sky-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-sky-100 rounded-lg flex items-center justify-center group-hover:bg-sky-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sky-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-sky-100 text-sky-800 px-2 py-1 rounded">Validasyon</span>
+            </div>
+            <h3 class="text-xl font-bold text-sky-700 mb-2">4.2. Eğitim & Doğrulama</h3>
+            <p class="text-sm text-gray-600 mb-4">Train/Val/Test ayrımı ve model değerlendirme metrikleri</p>
+            <div class="flex items-center justify-between">
+              <span class="text-sky-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-sky-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-sky-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-sky-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+
+          <!-- 4.3 Ridge & Lasso -->
+          <a href="modul4-3.html" class="module-card p-6 bg-white border-t-emerald-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-1 rounded">İleri</span>
+            </div>
+            <h3 class="text-xl font-bold text-emerald-700 mb-2">4.3. Ridge & Lasso</h3>
+            <p class="text-sm text-gray-600 mb-4">Düzenlileştirme teknikleri ve aşırı uyum kontrolü</p>
+            <div class="flex items-center justify-between">
+              <span class="text-emerald-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-emerald-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-emerald-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-emerald-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+
+          <!-- 4.4 Öğrenme Eğrileri -->
+          <a href="modul4-4.html" class="module-card p-6 bg-white border-t-amber-500 group">
+            <div class="flex items-start justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center group-hover:bg-amber-200 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-1 rounded">Teşhis</span>
+            </div>
+            <h3 class="text-xl font-bold text-amber-700 mb-2">4.4. Öğrenme Eğrileri</h3>
+            <p class="text-sm text-gray-600 mb-4">Overfitting ve underfitting teşhisi için görsel analiz</p>
+            <div class="flex items-center justify-between">
+              <span class="text-amber-700 font-semibold text-sm group-hover:underline">Keşfet →</span>
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-amber-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-amber-200 rounded-full"></div>
+                <div class="w-2 h-2 bg-amber-200 rounded-full"></div>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Ön Bilgi Hatırlatma -->
+      <div class="p-6 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl border border-amber-200">
+        <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600" viewBox="0 0 20 20"
+            fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+              clip-rule="evenodd" />
+          </svg>
+          🧠 Ön Bilgi Hatırlatması
+        </h3>
+        <div class="grid md:grid-cols-3 gap-4 text-sm">
+          <div class="p-3 bg-white rounded-lg">
+            <div class="font-semibold text-gray-700">Modül 1-2-3'ten</div>
+            <div class="text-gray-600">Temel istatistik, Python, veri temizleme</div>
+          </div>
+          <div class="p-3 bg-white rounded-lg">
+            <div class="font-semibold text-gray-700">İhtiyaç Duyacağınız</div>
+            <div class="text-gray-600">Temel cebir, grafik okuma becerisi</div>
+          </div>
+          <div class="p-3 bg-white rounded-lg">
+            <div class="font-semibold text-gray-700">Kazanacağınız</div>
+            <div class="text-gray-600">Model kurma ve değerlendirme uzmanlığı</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasyon -->
+      <div class="flex flex-col sm:flex-row justify-between gap-4 pt-8 border-t border-gray-200">
+        <a href="../modul-3/modul3.html"
+          class="px-6 py-3 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 inline-flex items-center justify-center gap-2 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+          Modül 3: Veri Hazırlığı
+        </a>
+        <a href="modul4-1.html" class="px-6 py-3 btn-primary inline-flex items-center justify-center gap-2">
+          Başla: 4.1 OLS Temelleri
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+              clip-rule="evenodd" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-gray-800 text-white py-8 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap gap-3 justify-between items-center text-sm">
+        <div class="flex flex-wrap gap-3">
+          <a href="../../index.html" class="hover:text-white text-gray-300">Ana Sayfa</a>
+          <a href="../modul-1/modul1.html" class="hover:text-white text-gray-300">Modül 1</a>
+          <a href="../modul-2/modul2.html" class="hover:text-white text-gray-300">Modül 2</a>
+          <a href="../modul-3/modul3.html" class="hover:text-white text-gray-300">Modül 3</a>
+          <a href="../modul-4/modul4.html" class="hover:text-white text-gray-300">Modül 4</a>
+          <a href="../modul-5/modul5.html" class="hover:text-white text-gray-300">Modül 5</a>
+        </div>
+        <div class="text-gray-400">© 2025 Regresyon Kılavuzu</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Hızlı Demo için JavaScript
+    const demoCanvas = document.getElementById('quickDemo');
+    const demoCtx = demoCanvas.getContext('2d');
+
+    let demoPoints = [
+      { x: 100, y: 200 },
+      { x: 200, y: 150 },
+      { x: 300, y: 250 },
+      { x: 400, y: 100 }
+    ];
+
+    function calculateDemoOLS(points) {
+      const n = points.length;
+      const xValues = points.map(p => p.x);
+      const yValues = points.map(p => p.y);
+
+      const xMean = xValues.reduce((a, b) => a + b, 0) / n;
+      const yMean = yValues.reduce((a, b) => a + b, 0) / n;
+
+      let numerator = 0;
+      let denominator = 0;
+
+      for (let i = 0; i < n; i++) {
+        numerator += (xValues[i] - xMean) * (yValues[i] - yMean);
+        denominator += (xValues[i] - xMean) ** 2;
+      }
+
+      const beta1 = denominator !== 0 ? numerator / denominator : 0;
+      const beta0 = yMean - beta1 * xMean;
+
+      return { beta0, beta1 };
+    }
+
+    function drawDemo() {
+      demoCtx.clearRect(0, 0, demoCanvas.width, demoCanvas.height);
+
+      // Izgara çiz
+      demoCtx.strokeStyle = '#f3f4f6';
+      demoCtx.lineWidth = 1;
+      for (let x = 0; x <= demoCanvas.width; x += 50) {
+        demoCtx.beginPath();
+        demoCtx.moveTo(x, 0);
+        demoCtx.lineTo(x, demoCanvas.height);
+        demoCtx.stroke();
+      }
+      for (let y = 0; y <= demoCanvas.height; y += 50) {
+        demoCtx.beginPath();
+        demoCtx.moveTo(0, y);
+        demoCtx.lineTo(demoCanvas.width, y);
+        demoCtx.stroke();
+      }
+
+      // OLS çizgisini çiz
+      const { beta0, beta1 } = calculateDemoOLS(demoPoints);
+
+      demoCtx.strokeStyle = '#8b5cf6';
+      demoCtx.lineWidth = 3;
+      demoCtx.beginPath();
+      const y1 = beta0 + beta1 * 0;
+      const y2 = beta0 + beta1 * demoCanvas.width;
+      demoCtx.moveTo(0, y1);
+      demoCtx.lineTo(demoCanvas.width, y2);
+      demoCtx.stroke();
+
+      // Noktaları çiz
+      demoPoints.forEach(point => {
+        demoCtx.fillStyle = '#3b82f6';
+        demoCtx.beginPath();
+        demoCtx.arc(point.x, point.y, 6, 0, 2 * Math.PI);
+        demoCtx.fill();
+
+        demoCtx.strokeStyle = '#1d4ed8';
+        demoCtx.lineWidth = 2;
+        demoCtx.stroke();
+      });
+    }
+
+    function addRandomPoint() {
+      demoPoints.push({
+        x: Math.random() * 400 + 50,
+        y: Math.random() * 250 + 25
+      });
+      drawDemo();
+    }
+
+    function resetPoints() {
+      demoPoints = [
+        { x: 100, y: 200 },
+        { x: 200, y: 150 },
+        { x: 300, y: 250 },
+        { x: 400, y: 100 }
+      ];
+      drawDemo();
+    }
+
+    // İlk çizimi yap
+    drawDemo();
+  </script>
+</body>
+
+</html>
